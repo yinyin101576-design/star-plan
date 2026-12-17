@@ -36,6 +36,10 @@ button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;pad
 .parent-btn{position:relative;background:#fff;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;color:var(--txt);box-shadow:0 2px 10px rgba(120,70,70,.08);display:inline-flex;align-items:center;gap:5px}
 .parent-btn.on{background:var(--p);color:#fff}
 .badge-dot{background:var(--red);color:#fff;font-size:11px;font-weight:800;min-width:18px;height:18px;border-radius:999px;display:grid;place-items:center;padding:0 5px}
+.sync-pill{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 10px;font-size:12px;font-weight:700;color:var(--sub);box-shadow:0 2px 8px rgba(0,0,0,.04);white-space:nowrap}
+.sync-pill.ok{background:#EDF9F3;border-color:#B7E2CE;color:#277A59}
+.sync-pill.busy{background:var(--p-tint);border-color:#F0CECB;color:var(--p-deep)}
+.sync-pill.err{background:#FFF4E5;border-color:#F3D19E;color:#B87414}
 
 /* Structured 7天周条 */
 .weekstrip{display:flex;align-items:center;gap:4px;padding:4px 12px 14px}
@@ -348,7 +352,7 @@ textarea.inp{min-height:100px;line-height:1.5;resize:vertical}
 .dq-encourage{text-align:center;font-size:12px;color:var(--sub);margin-top:10px;font-weight:600}
 @media print{
   body{background:#fff}
-  .top-right,.weekstrip,.nav-dock,.dq-bar,.alert-strip,.dq-add-row,.dq-subj-add,.timer-pill,.sheet-handle,.dq-act-btn,.add-day-btn,.gap-add{display:none!important}
+  .top-right,.sync-pill,#migHost,.weekstrip,.nav-dock,.dq-bar,.alert-strip,.dq-add-row,.dq-subj-add,.timer-pill,.sheet-handle,.dq-act-btn,.add-day-btn,.gap-add{display:none!important}
   .shell{padding-top:0;max-width:100%}
   .sheet-main{box-shadow:none;padding:0;min-height:auto;border-radius:0}
   .dq-sheet{border:1.5px solid #888;box-shadow:none;padding:10px}
@@ -365,6 +369,7 @@ textarea.inp{min-height:100px;line-height:1.5;resize:vertical}
       <div class="who-sub" id="whoSub"></div>
     </div>
     <div class="top-right">
+      <button class="sync-pill" id="syncBtn" data-a="openSync" title="电脑与 iPad 云同步">☁️ 同步</button>
       <button class="star-pill" id="balance" data-a="tab" data-v="reward"></button>
       <button class="parent-btn" id="parentBtn" data-a="openParent"></button>
     </div>
@@ -372,6 +377,7 @@ textarea.inp{min-height:100px;line-height:1.5;resize:vertical}
   <div id="stripHost"></div>
   <main class="sheet-main">
     <div class="sheet-handle"></div>
+    <div id="migHost"></div>
     <div id="view"></div>
   </main>
 </div>
@@ -387,6 +393,7 @@ textarea.inp{min-height:100px;line-height:1.5;resize:vertical}
 <script>
 /* ================== 基础常量与工具 ================== */
 const KEY='star-plan-v1', WEEK_BONUS=5, MONTH_BONUS=20;
+const ONLINE_URL='https://yinyin101576-design.github.io/star-plan/', SYNC_KEY='star_plan_sync_v1', DEV_KEY='star_plan_dev_id', GIST_FILE='star-plan-data.json';
 const WD=['周日','周一','周二','周三','周四','周五','周六'], WD_ORDER=[1,2,3,4,5,6,0];
 const SUBJ={语文:'#E88D87',数学:'#5E7FA3',英语:'#6AB096',阅读:'#E5A26E',复习:'#8E7CC3',运动:'#D99B43',生活:'#7C90A0',其他:'#9A949A'};
 const SUBJ_ICON={语文:'📖',数学:'📐',英语:'🔤',阅读:'📚',复习:'🧠',运动:'🏃',生活:'🎒',其他:'📝'};
@@ -486,7 +493,7 @@ function splitWeekToDays(wp,dates){
   if(!D||!title)return [];
   if(wp.detailMode==='subtasks'){
     const lines=String(wp.subtasksText||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean),N=lines.length;
-    if(!N)return [];
+    if(!N)return dates.map(ds=>({date:ds,title}));
     const items=[];
     if(N<=D){
       for(let i=0;i<N;i++){const idx=N===1?0:Math.round(i*(D-1)/(N-1));items.push({date:dates[idx],title:lines[i]})}
@@ -519,6 +526,26 @@ function findFreeSlot(date,prefTime,duration,existingOnDate){
     if(start>=21*60+30){start=21*60+30;break}
   }
   return fromMin(start);
+}
+function syncWeekPlanToDays(wp){
+  const wr={start:wp.weekKey,end:ymd(addDays(parse(wp.weekKey),6))},td=todayStr();
+  const startD=td>=wr.start&&td<=wr.end?td:wr.start;
+  const dates=collectDates(startD,wr.end,wp.daysOfWeek||[1,2,3,4,5]);
+  if(!dates.length)return 0;
+  const items=splitWeekToDays(wp,dates);
+  if(!items.length)return 0;
+  const col=wp.color||SUBJ[wp.subject]||SUBJ.其他;
+  S.dayTasks=S.dayTasks.filter(t=>!(t.weekPlanId===wp.id&&!(S.done[t.date]&&S.done[t.date][t.id])));
+  let added=0;
+  items.forEach((it,idx)=>{
+    const doneSame=S.done[it.date]&&S.dayTasks.some(t=>t.weekPlanId===wp.id&&t.date===it.date&&t.title===it.title&&S.done[it.date][t.id]);
+    if(doneSame)return;
+    const slot=findFreeSlot(it.date,wp.prefTime||'19:30',wp.duration||25,tasksForDay(it.date));
+    S.dayTasks.push({id:uid(),weekPlanId:wp.id,monthPlanId:wp.monthPlanId||'',date:it.date,isHabit:false,habitDays:[],title:it.title,subject:wp.subject||'其他',color:col,icon:wp.icon||'📝',startTime:slot,duration:wp.duration||25,stars:wp.starsPerDay||2,note:wp.note||'',subtasks:[],seq:idx});
+    added++;
+  });
+  wp.dailyGenerated=S.dayTasks.some(t=>t.weekPlanId===wp.id);
+  return added;
 }
 
 /* ================== 数据初始化与旧版迁移 ================== */
@@ -600,15 +627,15 @@ function makeDefault(){
     if(isCur)generateWeekIntoDay(wp);
   });
 
-  return {v:3,name:'小星',avatar:'🦁',pin:'1234',requireApprove:true,sound:true,lastLevel:0,badges:[],
+  return {v:3,updatedAt:0,name:'小星',avatar:'🦁',pin:'1234',requireApprove:true,sound:true,lastLevel:0,badges:[],
     monthPlans,weekPlans,dayTasks,rewards:defaultRewards(),done:{},subDone:{},dayMeta:{},dailyLog:{},skipHabit:{},timer:null,deferred:{},bonus:[],redeems:[]};
 }
 
 function normalize(o){
   if(!o)return makeDefault();
-  const base={v:3,name:'小星',avatar:'🦁',pin:'1234',requireApprove:true,sound:true,lastLevel:0,badges:[],
+  const base={v:3,updatedAt:0,name:'小星',avatar:'🦁',pin:'1234',requireApprove:true,sound:true,lastLevel:0,badges:[],
     monthPlans:[],weekPlans:[],dayTasks:[],rewards:defaultRewards(),done:{},subDone:{},dayMeta:{},dailyLog:{},skipHabit:{},timer:null,deferred:{},bonus:[],redeems:[]};
-  const s=Object.assign(base,{name:o.name,avatar:o.avatar,pin:o.pin,requireApprove:o.requireApprove,sound:o.sound,lastLevel:o.lastLevel,badges:o.badges,rewards:o.rewards,done:o.done,subDone:o.subDone,dayMeta:o.dayMeta,dailyLog:o.dailyLog,skipHabit:o.skipHabit,timer:o.timer,deferred:o.deferred,bonus:o.bonus,redeems:o.redeems});
+  const s=Object.assign(base,{updatedAt:o.updatedAt||0,name:o.name,avatar:o.avatar,pin:o.pin,requireApprove:o.requireApprove,sound:o.sound,lastLevel:o.lastLevel,badges:o.badges,rewards:o.rewards,done:o.done,subDone:o.subDone,dayMeta:o.dayMeta,dailyLog:o.dailyLog,skipHabit:o.skipHabit,timer:o.timer,deferred:o.deferred,bonus:o.bonus,redeems:o.redeems});
   if(o.v===3){
     s.monthPlans=(o.monthPlans||[]).map(p=>Object.assign({totalQty:0,startNum:1,unit:'',weekKeys:[],note:'',bonusStars:MONTH_BONUS,manualDone:false,celebrated:false},p));
     s.weekPlans=(o.weekPlans||[]).map(p=>Object.assign({monthPlanId:'',detailMode:'subtasks',subtasksText:'',rangeStart:1,rangeEnd:1,rangeUnit:'',daysOfWeek:[1,2,3,4,5],prefTime:'19:30',duration:25,starsPerDay:2,note:'',dailyGenerated:false,bonusStars:WEEK_BONUS,manualDone:false,celebrated:false},p));
@@ -652,8 +679,214 @@ function normalize(o){
 }
 let S;
 try{const raw=localStorage.getItem(KEY);S=raw?normalize(JSON.parse(raw)):makeDefault()}catch(e){S=makeDefault()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('保存失败：存储空间不足')}}
+function save(opts){
+  if(!opts||(!opts.fromSync&&!opts.keepTs))S.updatedAt=Date.now();
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('保存失败：存储空间不足')}
+  if(!opts||(!opts.fromSync&&!opts.keepTs))scheduleSyncPush();
+}
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+
+/* ================== 跨端云同步（GitHub 私有 Gist）& 本地迁移 ================== */
+let DEVICE_ID='';
+try{DEVICE_ID=localStorage.getItem(DEV_KEY)||('dev_'+uid()+Date.now().toString(36));localStorage.setItem(DEV_KEY,DEVICE_ID)}catch(e){DEVICE_ID='dev_'+uid()}
+let syncCfg={enabled:false,token:'',gistId:'',etag:'',lastSyncAt:0};
+try{const rawSync=localStorage.getItem(SYNC_KEY);if(rawSync)syncCfg=Object.assign(syncCfg,JSON.parse(rawSync))}catch(e){}
+function saveSyncCfg(){try{localStorage.setItem(SYNC_KEY,JSON.stringify(syncCfg))}catch(e){}}
+let syncState=syncCfg.enabled&&syncCfg.token&&syncCfg.gistId?'ok':'off';
+let syncMsg='',syncInFlight=false,syncPushTimer=null,syncPushPending=false,pendingRemote=null;
+
+function isLocalOrigin(){const h=(location&&location.hostname)||'';return h==='localhost'||h==='127.0.0.1'||/^192\.168\./.test(h)}
+function b64uEnc(str){
+  const bytes=typeof TextEncoder!=='undefined'?new TextEncoder().encode(str):Uint8Array.from(unescape(encodeURIComponent(str)),c=>c.charCodeAt(0));
+  let bin='';bytes.forEach(b=>bin+=String.fromCharCode(b));
+  return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function b64uDec(b64){
+  const padB=b64.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((b64.length+3)%4);
+  const bin=atob(padB),bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
+  return typeof TextDecoder!=='undefined'?new TextDecoder().decode(bytes):decodeURIComponent(escape(bin));
+}
+async function packData(obj){
+  const json=JSON.stringify(obj);
+  if(typeof CompressionStream!=='undefined'){
+    try{
+      const cs=new CompressionStream('gzip'),w=cs.writable.getWriter();
+      w.write(new TextEncoder().encode(json));w.close();
+      const buf=await new Response(cs.readable).arrayBuffer();
+      let bin='';new Uint8Array(buf).forEach(b=>bin+=String.fromCharCode(b));
+      return 'gz:'+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    }catch(e){}
+  }
+  return 'raw:'+b64uEnc(json);
+}
+async function unpackData(str){
+  if(str.startsWith('raw:'))return JSON.parse(b64uDec(str.slice(4)));
+  if(str.startsWith('gz:')&&typeof DecompressionStream!=='undefined'){
+    const s=str.slice(3),padB=s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4);
+    const bytes=Uint8Array.from(atob(padB),c=>c.charCodeAt(0));
+    const ds=new DecompressionStream('gzip'),w=ds.writable.getWriter();
+    w.write(bytes);w.close();
+    return JSON.parse(await new Response(ds.readable).text());
+  }
+  return JSON.parse(b64uDec(str));
+}
+function updateSyncUi(){
+  const btn=$('#syncBtn');if(!btn)return;
+  if(!syncCfg.enabled||!syncCfg.token){syncState='off';btn.className='sync-pill';btn.textContent='☁️ 未同步';return}
+  btn.className='sync-pill '+(syncState==='busy'?'busy':syncState==='err'?'err':'ok');
+  btn.textContent=syncState==='busy'?'☁️ 同步中…':syncState==='err'?'☁️ 同步异常':'☁️ 已同步';
+}
+function ghHeaders(extra){
+  return Object.assign({'Authorization':`Bearer ${syncCfg.token}`,'Accept':'application/vnd.github+json'},extra||{});
+}
+async function syncFindOrCreateGist(token){
+  const r=await fetch('https://api.github.com/gists?per_page=30',{headers:{'Authorization':`Bearer ${token}`,'Accept':'application/vnd.github+json'}});
+  if(!r.ok)throw new Error(`验证失败 (${r.status})`);
+  const list=await r.json();
+  const found=Array.isArray(list)&&list.find(g=>g.files&&g.files[GIST_FILE]);
+  if(found)return found.id;
+  const cr=await fetch('https://api.github.com/gists',{method:'POST',headers:{'Authorization':`Bearer ${token}`,'Accept':'application/vnd.github+json','Content-Type':'application/json'},
+    body:JSON.stringify({description:'Star Plan Sync Data (Private)',public:false,files:{[GIST_FILE]:{content:JSON.stringify({updatedAt:S.updatedAt||0,device:DEVICE_ID,data:S})}}})});
+  if(!cr.ok)throw new Error(`创建 Gist 失败 (${cr.status})`);
+  const created=await cr.json();
+  return created.id;
+}
+function applyRemoteData(remote,silent){
+  if(!remote||!remote.data)return;
+  S=normalize(remote.data);
+  S.updatedAt=remote.updatedAt||Date.now();
+  save({fromSync:true});
+  render();
+  if(!silent)toast('☁️ 已同步最新学习记录');
+}
+async function syncPullNow(opts){
+  if(typeof fetch!=='function'||!syncCfg.enabled||!syncCfg.token||!syncCfg.gistId||syncInFlight)return;
+  syncInFlight=true;syncState='busy';updateSyncUi();
+  try{
+    const hdr=ghHeaders();
+    if(syncCfg.etag&&!(opts&&opts.force))hdr['If-None-Match']=syncCfg.etag;
+    const r=await fetch(`https://api.github.com/gists/${syncCfg.gistId}`,{headers:hdr,cache:'no-store'});
+    if(r.status===304){syncState='ok';syncMsg='';syncCfg.lastSyncAt=Date.now();saveSyncCfg();return}
+    if(!r.ok)throw new Error(`拉取失败 (${r.status})`);
+    const newEtag=r.headers&&r.headers.get?r.headers.get('ETag'):'';
+    if(newEtag)syncCfg.etag=newEtag;
+    const g=await r.json();
+    const f=g.files&&g.files[GIST_FILE];
+    let rawTxt=f&&f.content?f.content:'';
+    if(f&&f.truncated&&f.raw_url){
+      const rr=await fetch(f.raw_url,{cache:'no-store'});
+      if(rr.ok)rawTxt=await rr.text();
+    }
+    let remote=null;
+    try{remote=rawTxt?JSON.parse(rawTxt):null}catch(e){}
+    const remTs=(remote&&remote.updatedAt)||0,locTs=S.updatedAt||0;
+    if(opts&&opts.forceApply&&remote&&remote.data){
+      applyRemoteData(remote,false);
+    }else if(remote&&remote.data&&remTs>locTs&&remote.device!==DEVICE_ID){
+      const ae=document.activeElement;
+      const typing=ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'||ae.tagName==='SELECT');
+      if(typing)pendingRemote=remote;
+      else applyRemoteData(remote,false);
+    }else if(locTs>remTs&&!(opts&&opts.noAutoPush)){
+      syncInFlight=false;
+      await syncPushNow({skipLock:true});
+      return;
+    }
+    syncState='ok';syncMsg='';syncCfg.lastSyncAt=Date.now();saveSyncCfg();
+  }catch(e){
+    syncState='err';syncMsg=e.message||'网络异常';
+  }finally{
+    syncInFlight=false;updateSyncUi();
+    if(syncPushPending){syncPushPending=false;scheduleSyncPush()}
+  }
+}
+async function syncPushNow(opts){
+  if(typeof fetch!=='function'||!syncCfg.enabled||!syncCfg.token||!syncCfg.gistId)return;
+  if(syncInFlight&&!(opts&&opts.skipLock)){syncPushPending=true;return}
+  syncInFlight=true;syncState='busy';updateSyncUi();
+  try{
+    const ts=S.updatedAt||Date.now();
+    const body=JSON.stringify({files:{[GIST_FILE]:{content:JSON.stringify({updatedAt:ts,device:DEVICE_ID,data:S})}}});
+    const r=await fetch(`https://api.github.com/gists/${syncCfg.gistId}`,{method:'PATCH',headers:ghHeaders({'Content-Type':'application/json'}),body});
+    if(!r.ok)throw new Error(`上传失败 (${r.status})`);
+    const newEtag=r.headers&&r.headers.get?r.headers.get('ETag'):'';
+    if(newEtag)syncCfg.etag=newEtag;
+    syncState='ok';syncMsg='';syncCfg.lastSyncAt=Date.now();saveSyncCfg();
+  }catch(e){
+    syncState='err';syncMsg=e.message||'上传失败';
+  }finally{
+    syncInFlight=false;updateSyncUi();
+  }
+}
+function scheduleSyncPush(){
+  if(!syncCfg.enabled||!syncCfg.token||!syncCfg.gistId)return;
+  clearTimeout(syncPushTimer);
+  syncPushTimer=setTimeout(()=>syncPushNow(),800);
+}
+async function syncConnectOrPull(opts){
+  if(!syncCfg.token)return;
+  if(!syncCfg.gistId)syncCfg.gistId=await syncFindOrCreateGist(syncCfg.token);
+  syncCfg.enabled=true;saveSyncCfg();
+  await syncPullNow(Object.assign({force:true},opts||{}));
+}
+function syncLinkUrl(){
+  if(!syncCfg.token||!syncCfg.gistId)return '';
+  return ONLINE_URL+'#sync='+b64uEnc(JSON.stringify({gistId:syncCfg.gistId,token:syncCfg.token}));
+}
+function openSyncModal(){
+  const connected=syncCfg.enabled&&syncCfg.token&&syncCfg.gistId;
+  const lastTxt=syncCfg.lastSyncAt?new Date(syncCfg.lastSyncAt).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'尚未同步';
+  const link=connected?syncLinkUrl():'';
+  openModal(`<h3>☁️ 电脑与 iPad 实时云同步</h3>
+  <div class="hint" style="margin-bottom:10px">
+    状态：<b>${connected?(syncState==='err'?`⚠️ ${esc(syncMsg||'连接异常')}`:`✅ 已连接 · 最近同步 ${lastTxt}`):'未开启（当前仅保存在本机）'}</b><br>
+    通过你的 GitHub <b>私密 Gist</b> 中转数据，电脑或 iPad 任意一端修改，约 5 秒内自动同步到另一端。
+  </div>
+  <label>1. GitHub 专用同步密钥（仅需 gist 权限）</label>
+  <input id="syncToken" class="inp" type="password" value="${esc(syncCfg.token)}" placeholder="粘贴 GitHub Token（ghp_...）">
+  <div style="margin-top:6px"><a class="link" href="https://github.com/settings/tokens/new?scopes=gist&description=StarPlanSync" target="_blank" rel="noopener">👉 点此去 GitHub 一键生成密钥（已预选 gist）↗</a></div>
+  <label>2. 同步空间 ID（Gist ID，可选）</label>
+  <input id="syncGistId" class="inp" value="${esc(syncCfg.gistId)}" placeholder="留空会自动匹配或创建私密 Gist">
+  ${connected?`<div class="card" style="margin-top:12px;padding:10px 12px">
+    <div style="font-size:12px;font-weight:700;margin-bottom:6px">📱 iPad 一键绑定链接（发到微信/备忘录在 iPad 点开即可同步）：</div>
+    <input id="syncShareInp" class="inp" style="font-size:12px;padding:6px 8px" readonly value="${esc(link)}" onclick="this.select()">
+  </div>`:''}
+  <div id="modalErr" class="hint" style="color:var(--red);font-weight:700;display:none"></div>
+  <div class="mbtns" style="flex-wrap:wrap">
+    ${connected?`<button class="btn ghost sm" data-a="syncPushManual">⬆️ 立即上传本机</button>
+      <button class="btn ghost sm" data-a="syncPullManual">⬇️ 立即拉取云端</button>
+      <button class="btn ok sm" data-a="copySyncLink">📋 复制绑定链接</button>
+      <button class="btn danger sm" data-a="syncDisable">断开</button>`:''}
+    <button class="btn ghost" data-a="closeModal">关闭</button>
+    <button class="btn" data-a="syncConnect">${connected?'重新连接':'保存并连接同步'}</button>
+  </div>`);
+}
+async function handleHashInit(){
+  const h=(typeof location!=='undefined'&&location.hash)||'';
+  if(!h)return;
+  if(h.startsWith('#migrate=')){
+    try{
+      const data=await unpackData(h.slice(9));
+      S=normalize(data);
+      S.updatedAt=Math.max(S.updatedAt||0,Date.now());
+      save();
+      if(typeof history!=='undefined'&&history.replaceState)history.replaceState(null,'',location.pathname+location.search);
+      afterChange(true,true);render();
+      toast('🎉 已成功迁移本地全部记录！');
+    }catch(e){toast('迁移数据解析失败：请重试')}
+  }else if(h.startsWith('#sync=')){
+    try{
+      const cfg=JSON.parse(b64uDec(h.slice(6)));
+      if(cfg&&cfg.token&&cfg.gistId){
+        syncCfg=Object.assign(syncCfg,{enabled:true,token:cfg.token.trim(),gistId:cfg.gistId.trim(),etag:''});
+        saveSyncCfg();updateSyncUi();
+        if(typeof history!=='undefined'&&history.replaceState)history.replaceState(null,'',location.pathname+location.search);
+        await syncPullNow({force:true});
+        toast('☁️ 云同步已自动绑定！');
+      }
+    }catch(e){toast('同步链接解析失败')}
+  }
+}
 
 /* ================== 视图状态与日日清指标辅助 ================== */
 let view='day', cur=todayStr(), wkCur=mondayOf(new Date()), monCur=new Date(new Date().getFullYear(),new Date().getMonth(),1);
@@ -844,6 +1077,9 @@ function render(){
   $('#tabs').innerHTML=tabs.map(t=>`<button class="${view===t[0]?'on':''}" data-a="tab" data-v="${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join('');
 
   if(view==='parent'&&!parent)view='day';
+  updateSyncUi();
+  const mh=$('#migHost');
+  if(mh)mh.innerHTML=isLocalOrigin()?`<div class="alert-strip" style="background:#EDF9F3;border-color:#B7E2CE;color:#277A59"><span>💻 当前是电脑临时地址，可一键把本机全部记录迁到线上永久版（iPad 可直接同步使用）</span><button class="mini ok" data-a="migrateToOnline">一键迁移到线上版 ›</button></div>`:'';
   $('#view').innerHTML={day:vDay,week:vWeek,month:vMonth,reward:vReward,parent:vParent}[view](st);
   renderedDay=todayStr();
 }
@@ -1085,7 +1321,8 @@ function renderWeekTable(wk,wPlansAll){
             ${st.overdue?`<button class="link" style="font-size:11px;padding:2px 0" data-a="deferWeekPlan" data-id="${wp.id}">顺延到今天</button>`:''}
           </div>`;
       const actHtml=needDetail?`<div class="row" style="gap:4px;justify-content:center;flex-wrap:nowrap">
-          <button class="btn sm" style="padding:5px 10px;font-size:12px" data-a="editWeekPlan" data-id="${wp.id}">去细化 ›</button>
+          <button class="mini ok" style="padding:4px 8px;font-size:11px" data-a="syncWeekNow" data-id="${wp.id}" title="自动排入本周每天">⚡ 同步到每天</button>
+          <button class="btn sm" style="padding:5px 10px;font-size:12px" data-a="editWeekPlan" data-id="${wp.id}">细化 ›</button>
           <button class="dq-act-btn del" data-a="delWeekPlanRow" data-id="${wp.id}" title="删除">🗑️</button>
         </div>`
         :`<div class="row" style="gap:4px;justify-content:center;flex-wrap:nowrap">
@@ -1145,10 +1382,11 @@ function vWeek(){
   </div>
   <div class="day-summary">
     <div style="flex:1;min-width:200px">
-      <div class="row" style="justify-content:space-between"><b>本周总进度：${ok}/${tot} 项${needCnt?` · <span style="color:var(--p-deep)">${needCnt} 项待细化</span>`:''}</b><span class="tstars">已得 ${stars}⭐</span></div>
+      <div class="row" style="justify-content:space-between"><b>本周总进度：${ok}/${tot} 项${needCnt?` · <span style="color:var(--p-deep)">${needCnt} 项待同步到日计划</span>`:''}</b><span class="tstars">已得 ${stars}⭐</span></div>
       ${sbar({total:tot,ok,pend,overdue,todo})}
     </div>
   </div>
+  ${needCnt?`<div class="alert-strip"><span>⚡ 有 ${needCnt} 个周计划还没生成到每天的日计划里</span><button class="mini ok" data-a="syncAllWeeks" data-wk="${wk}">一键全部同步到日计划</button></div>`:''}
   <div class="dq-bar">
     <div class="seg" style="margin:0;flex:1;max-width:280px">
       <button class="${weekMode==='table'?'on':''}" data-a="weekMode" data-v="table">📋 分科周计划表</button>
@@ -1400,14 +1638,15 @@ let WPF=null;
 function weekPlanForm(wk,editId,presetMonthId,presetSubj){
   const src=editId?S.weekPlans.find(w=>w.id===editId):null;
   if(src){
+    const autoRepeat=!src.dailyGenerated&&src.detailMode==='subtasks'&&!(src.subtasksText||'').trim();
     WPF={editId:src.id,monthPlanId:src.monthPlanId||'',weekKey:src.weekKey,title:src.title,subject:src.subject||'其他',icon:src.icon||'🗓️',iconCustom:true,
-      detailMode:src.detailMode||'subtasks',subtasksText:src.subtasksText||'',rangeStart:src.rangeStart||1,rangeEnd:src.rangeEnd||10,rangeUnit:src.rangeUnit||'页',
+      detailMode:autoRepeat?'repeat':(src.detailMode||'repeat'),subtasksText:src.subtasksText||'',rangeStart:src.rangeStart||1,rangeEnd:src.rangeEnd||10,rangeUnit:src.rangeUnit||'页',
       daysOfWeek:[...(src.daysOfWeek||[1,2,3,4,5])],prefTime:src.prefTime||'19:30',duration:src.duration||25,starsPerDay:src.starsPerDay||2,note:src.note||'',
       skipDates:{},resplitDays:true,showMore:false};
   }else{
     const sb=presetSubj||'数学';
     WPF={editId:null,monthPlanId:presetMonthId||'',weekKey:wk||weekKey(new Date()),title:'',subject:sb,icon:SUBJ_ICON[sb]||'📐',iconCustom:false,
-      detailMode:'subtasks',subtasksText:'',rangeStart:1,rangeEnd:10,rangeUnit:'页',
+      detailMode:'repeat',subtasksText:'',rangeStart:1,rangeEnd:10,rangeUnit:'页',
       daysOfWeek:[1,2,3,4,5],prefTime:'19:30',duration:25,starsPerDay:2,note:'',skipDates:{},resplitDays:true,showMore:false};
   }
   drawWeekPlanForm(false);
@@ -1431,11 +1670,14 @@ function buildWeekDayPreview(){
 function renderWpPreviewHtml(){
   const items=buildWeekDayPreview();
   const skipCnt=Object.keys(WPF.skipDates).length;
-  if(!WPF.title.trim())return `<div class="pv-hd"><span>👀 日时间轴预览</span></div><div class="sub">填好周计划与本周内容，这里会显示自动排入每天几点的任务～</div>`;
-  if(!items.length)return `<div class="pv-hd"><span>⚠️ 暂未生成日任务</span></div><div class="sub">${WPF.detailMode==='subtasks'?'请在上方写至少 1 行本周要做的具体事项，并选好星期几。':'请检查星期几和日期范围（已过去的日期不会再新排）。'}</div>`;
-  return `<div class="pv-hd"><span>✨ 将自动排入 ${items.length} 个日时间轴任务</span>${skipCnt?`<button class="link" data-a="wpResetSkip">恢复已跳过(${skipCnt})</button>`:''}</div>
+  if(!WPF.title.trim())return `<div class="pv-hd"><span>👀 日时间轴预览</span></div><div class="sub">填好周计划名称，下方会自动显示排入哪几天的日计划～</div>`;
+  if(!items.length)return `<div class="pv-hd"><span>⚠️ 本周暂未排入日任务</span></div><div class="sub">${WPF.daysOfWeek.length?'本周选中的星期几已过，可点右上角 › 切到下周，或勾选周六/周日。':'请先在下方勾选星期几。'}</div>`;
+  const lines=String(WPF.subtasksText||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  const oneLineHint=(WPF.detailMode==='subtasks'&&lines.length===1&&items.length===1&&WPF.daysOfWeek.length>1)
+    ?`<div class="hint" style="margin-top:6px;background:#FFF4E5;color:#B87414">💡 你只写了 1 行内容，系统只排了 1 天；如果想每天都做，请点上方「🔁 每天都做」。</div>`:'';
+  return `<div class="pv-hd"><span>✨ 将自动同步 ${items.length} 个任务到日计划</span>${skipCnt?`<button class="link" data-a="wpResetSkip">恢复已跳过(${skipCnt})</button>`:''}</div>
     <div class="pv-list">${items.map(it=>`<div class="pv-item"><span class="pv-d">${mdShort(it.date)} ${WD[parse(it.date).getDay()]} ${it.startTime}~${it.endTime}</span>
-      <span class="pv-t">${esc(it.title)}</span><button class="pv-del" data-a="wpSkip" data-d="${it.date}" title="跳过这天">✕</button></div>`).join('')}</div>`;
+      <span class="pv-t">${esc(it.title)}</span><button class="pv-del" data-a="wpSkip" data-d="${it.date}" title="跳过这天">✕</button></div>`).join('')}</div>${oneLineHint}`;
 }
 function updateWpPreview(){
   const box=$('#wpPreview'),btn=$('#wpSaveBtn');
@@ -1453,15 +1695,15 @@ function drawWeekPlanForm(keep){
       <div style="flex:1"><label>到第几结束</label><input id="wpRangeEnd" class="inp" type="number" inputmode="numeric" value="${f.rangeEnd}" oninput="WPF.rangeEnd=parseInt(this.value)||1;updateWpPreview()"></div>
       <div style="flex:1"><label>单位</label><input id="wpRangeUnit" class="inp" value="${esc(f.rangeUnit)}" oninput="WPF.rangeUnit=this.value;updateWpPreview()"></div>
     </div>
-  `:`<div class="hint">选中的每一天都会生成「${esc(f.title||'该任务')}」。</div>`;
+  `:`<div class="hint">✅ 保存后会自动同步到选中的每一天日计划：「${esc(f.title||'该任务')}」。</div>`;
 
   openModal(`<h3>${f.editId?'① 细化周计划':'① 新建周计划'} · ${weekShort(f.weekKey)}</h3>
   <div class="row" style="justify-content:space-between;margin-bottom:6px">
     ${mp?`<span class="tag plan">🌙 来自：${esc(mp.title)}</span>`:'<span></span>'}
     <div class="row" style="gap:6px"><button class="nav-btn s" data-a="wpWeek" data-n="-1">‹</button><button class="nav-btn s" data-a="wpWeek" data-n="1">›</button></div>
   </div>
-  <input id="wpTitle" class="inp" value="${esc(f.title)}" oninput="WPF.title=this.value;updateWpPreview()" placeholder="计划名称，如：英语 Unit 1 复习">
-  <div class="seg" style="margin-top:10px">${[['subtasks','📝 写清单'],['range','🔢 按量均分'],['repeat','🔁 每天做']].map(m=>`<button class="${f.detailMode===m[0]?'on':''}" data-a="wpMode" data-v="${m[0]}">${m[1]}</button>`).join('')}</div>
+  <input id="wpTitle" class="inp" value="${esc(f.title)}" oninput="WPF.title=this.value;updateWpPreview()" placeholder="计划名称，如：每日口算 20 题">
+  <div class="seg" style="margin-top:10px">${[['repeat','🔁 每天都做'],['subtasks','📝 每天不同内容'],['range','🔢 按量均分']].map(m=>`<button class="${f.detailMode===m[0]?'on':''}" data-a="wpMode" data-v="${m[0]}">${m[1]}</button>`).join('')}</div>
   ${modeBody}
   <label>② 选周几做 & 预估用时</label>
   <div class="chips">${WD_ORDER.map(w=>`<button class="chip ${f.daysOfWeek.includes(w)?'on':''}" data-a="wpDay" data-v="${w}">${WD[w].slice(1)}</button>`).join('')}
@@ -1551,13 +1793,13 @@ function tick(){const r=window.devicePixelRatio||1;cx.setTransform(r,0,0,r,0,0);
   if(parts.length)requestAnimationFrame(tick);else{animating=false;cx.clearRect(0,0,innerWidth,innerHeight)}}
 function showCeleb(){const c=celebQ.shift();if(!c)return;confetti(150);chime(true);
   openModal(`<div class="celeb"><div class="cicon">${c.icon}</div><h2>${c.title}</h2><p>${c.text}</p><button class="btn big" data-a="closeModal">太棒了！</button></div>`)}
-function afterChange(silent){
+function afterChange(silent,keepTs){
   const st=stats(),lv=levelOf(st.earned);
   if(lv>S.lastLevel){if(!silent)celebQ.push({icon:LEVELS[lv][2],title:`升级啦！Lv.${lv+1}`,text:`恭喜成为「${LEVELS[lv][1]}」！`});S.lastLevel=lv}
   S.weekPlans.forEach(w=>{if(isWeekPlanDone(w)&&!w.celebrated){w.celebrated=true;if(!silent)celebQ.push({icon:w.icon||'🗓️',title:'周计划全部完成！',text:`「${esc(w.title)}」达成！<br>额外获得 +${w.bonusStars??WEEK_BONUS}⭐`})}});
   S.monthPlans.forEach(m=>{if(isMonthPlanDone(m)&&!m.celebrated){m.celebrated=true;if(!silent)celebQ.push({icon:m.icon||'🌙',title:'月计划大项达成！',text:`「${esc(m.title)}」全部完成！<br>额外获得 +${m.bonusStars??MONTH_BONUS}⭐`})}});
   BADGES.forEach(b=>{if(!S.badges.includes(b.id)&&b.test(st)){S.badges.push(b.id);if(!silent)celebQ.push({icon:b.icon,title:'获得新徽章！',text:`「${b.name}」—— ${b.desc}`})}});
-  save();
+  save(keepTs?{keepTs:true}:null);
   if(celebQ.length&&$('#modal').classList.contains('hidden'))setTimeout(showCeleb,650);
 }
 
@@ -1802,7 +2044,15 @@ const ACT={
       if(items.length>0){
         wp.dailyGenerated=true;
         S.dayTasks=S.dayTasks.filter(t=>!(t.weekPlanId===wp.id&&!(S.done[t.date]&&S.done[t.date][t.id])));
-        items.forEach((it,idx)=>S.dayTasks.push({id:uid(),weekPlanId:wp.id,monthPlanId:wp.monthPlanId,date:it.date,isHabit:false,habitDays:[],title:it.title,subject:wp.subject,color:col,icon:wp.icon,startTime:it.startTime,duration:wp.duration,stars:wp.starsPerDay,note:wp.note,subtasks:[],seq:idx}));
+        let added=0;
+        items.forEach((it,idx)=>{
+          const doneSame=S.done[it.date]&&S.dayTasks.some(t=>t.weekPlanId===wp.id&&t.date===it.date&&t.title===it.title&&S.done[it.date][t.id]);
+          if(doneSame)return;
+          S.dayTasks.push({id:uid(),weekPlanId:wp.id,monthPlanId:wp.monthPlanId,date:it.date,isHabit:false,habitDays:[],title:it.title,subject:wp.subject,color:col,icon:wp.icon,startTime:it.startTime,duration:wp.duration,stars:wp.starsPerDay,note:wp.note,subtasks:[],seq:idx});
+          added++;
+        });
+        afterChange(true);closeModal();render();
+        toast(`已保存并同步 ${added} 个任务到日计划 ✅`);return;
       }else{
         const hasAny=S.dayTasks.some(t=>t.weekPlanId===wp.id);
         wp.dailyGenerated=hasAny;
@@ -1814,15 +2064,44 @@ const ACT={
         });
       }
       afterChange(true);closeModal();render();
-      toast(items.length>0?`已保存并生成 ${items.length} 个日任务 ✅`:'周计划修改已保存 ✅');
+      toast('周计划修改已保存 ✅');
     }else{
       wp={id:uid(),monthPlanId:f.monthPlanId||'',weekKey:f.weekKey,weekSeq:1,title:f.title.trim(),subject:f.subject,color:col,icon:f.icon,detailMode:f.detailMode,subtasksText:f.subtasksText,rangeStart:f.rangeStart,rangeEnd:f.rangeEnd,rangeUnit:f.rangeUnit,daysOfWeek:[...f.daysOfWeek],prefTime:f.prefTime,duration:f.duration,starsPerDay:f.starsPerDay,note:f.note.trim(),dailyGenerated:items.length>0,bonusStars:WEEK_BONUS,manualDone:false,celebrated:false,createdAt:Date.now()};
       S.weekPlans.push(wp);
       items.forEach((it,idx)=>S.dayTasks.push({id:uid(),weekPlanId:wp.id,monthPlanId:wp.monthPlanId,date:it.date,isHabit:false,habitDays:[],title:it.title,subject:wp.subject,color:col,icon:wp.icon,startTime:it.startTime,duration:wp.duration,stars:wp.starsPerDay,note:wp.note,subtasks:[],seq:idx}));
       afterChange(true);closeModal();render();
-      toast(items.length>0?`已自动生成 ${items.length} 个日任务 ✅`:'周计划已保存（待细化，稍后可补充每日清单）');
+      toast(items.length>0?`已保存并同步 ${items.length} 个任务到日计划 ✅`:'周计划已保存（本周选中日期已过，可点击下周或补充日期）');
     }
   },
+  syncWeekNow:d=>{const wp=S.weekPlans.find(w=>w.id===d.id);if(!wp)return;
+    const n=syncWeekPlanToDays(wp);afterChange(true);render();
+    toast(n>0?`已同步 ${n} 个任务到日计划 ✅`:'本周选中星期几已过，点「细化」可切到下周或加周六/周日')},
+  syncAllWeeks:d=>{const list=S.weekPlans.filter(w=>w.weekKey===d.wk&&!w.dailyGenerated&&weekPlanStats(w).total===0);
+    let tot=0;list.forEach(wp=>{tot+=syncWeekPlanToDays(wp)});afterChange(true);render();
+    toast(tot>0?`已将 ${list.length} 个周计划同步出 ${tot} 个日计划任务 ✅`:'当前无可同步的新增日期（可能选中星期已过）')},
+  migrateToOnline:async()=>{
+    try{const snap=Object.assign({},S,{updatedAt:Math.max(S.updatedAt||0,Date.now())});
+      const packed=await packData(snap);
+      location.href=ONLINE_URL+'#migrate='+packed;
+    }catch(e){toast('打包迁移数据失败：'+e.message)}
+  },
+  openSync:()=>openSyncModal(),
+  syncConnect:async()=>{
+    const tok=($('#syncToken')?$('#syncToken').value:'').trim(),gid=($('#syncGistId')?$('#syncGistId').value:'').trim();
+    if(!tok)return modalErr('请先填写 GitHub 同步密钥（Token）');
+    syncCfg.token=tok;syncCfg.gistId=gid;syncCfg.etag='';syncCfg.enabled=true;saveSyncCfg();
+    syncState='busy';updateSyncUi();
+    try{await syncConnectOrPull();closeModal();render();toast('☁️ 云同步已连接！')}
+    catch(e){syncState='err';syncMsg=e.message;updateSyncUi();modalErr(e.message||'连接失败，请检查 Token 权限')}
+  },
+  syncPushManual:async()=>{await syncPushNow();openSyncModal();toast(syncState==='err'?'上传失败：'+syncMsg:'⬆️ 已上传本机最新数据')},
+  syncPullManual:async()=>{await syncPullNow({force:true,forceApply:true});if(!$('#modal').classList.contains('hidden'))openSyncModal();toast(syncState==='err'?'拉取失败：'+syncMsg:'⬇️ 已从云端拉取最新数据')},
+  copySyncLink:async()=>{
+    const url=syncLinkUrl();if(!url)return toast('请先连接云同步');
+    try{await navigator.clipboard.writeText(url);toast('📋 已复制 iPad 绑定链接，发给 iPad 点开即可')}
+    catch(e){const el=$('#syncShareInp');if(el){el.select();toast('请长按上方链接手动复制')}}
+  },
+  syncDisable:()=>{syncCfg={enabled:false,token:'',gistId:'',etag:'',lastSyncAt:0};saveSyncCfg();syncState='off';syncMsg='';closeModal();render();toast('已断开云同步')},
   delWeekPlan:()=>deleteWeekPlanById(WPF.editId),
   deferOne:d=>requireParentThen(()=>{if(deferItemToToday(d.id,d.date)){save();render();toast('已顺延到今天 ✅')}}),
   deferWeekPlan:d=>requireParentThen(()=>{const wp=S.weekPlans.find(w=>w.id===d.id);if(!wp)return;
@@ -1900,10 +2179,13 @@ document.addEventListener('click',e=>{lastAct=Date.now();
 setInterval(()=>{if(S.timer){const txt=fmtClock((Date.now()-S.timer.startedAt)/1000);document.querySelectorAll('.timer-live').forEach(el=>el.textContent=txt)}},1000);
 setInterval(()=>{if(parent&&Date.now()-lastAct>5*60*1000){parent=false;if(view==='parent')view='day';render();toast('家长模式已自动退出')}
   if(renderedDay!==todayStr()){cur=todayStr();wkCur=mondayOf(new Date());render()}},30000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&renderedDay!==todayStr()){cur=todayStr();wkCur=mondayOf(new Date());monCur=new Date(new Date().getFullYear(),new Date().getMonth(),1);render()}});
+setInterval(()=>{if(!document.hidden&&syncCfg.enabled&&syncCfg.token&&syncCfg.gistId&&!syncInFlight)syncPullNow()},5000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(renderedDay!==todayStr()){cur=todayStr();wkCur=mondayOf(new Date());monCur=new Date(new Date().getFullYear(),new Date().getMonth(),1);render()}if(syncCfg.enabled&&syncCfg.token&&syncCfg.gistId)syncPullNow()}});
+window.addEventListener('online',()=>{if(syncCfg.enabled&&syncCfg.token&&syncCfg.gistId)syncPullNow()});
+document.addEventListener('focusout',()=>{if(pendingRemote)setTimeout(()=>{const r=pendingRemote;if(r){pendingRemote=null;applyRemoteData(r,false)}},150)});
 
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
-afterChange(true);render();
+afterChange(true,true);render();handleHashInit();
 </script>
 </body>
 </html>
