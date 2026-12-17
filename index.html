@@ -294,7 +294,7 @@ textarea.inp{min-height:100px;line-height:1.5;resize:vertical}
 .dq-sign{background:#FAF4F4;border:1.5px dashed #D9CACA;border-radius:999px;padding:4px 12px;font-weight:700;color:var(--sub);font-size:12px}
 .dq-sign.on{background:#E8F6F0;border-style:solid;border-color:#9AD6BA;color:#277A59}
 .dq-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.dq-table{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
+.dq-table{width:100%;border-collapse:collapse;font-size:13px;min-width:750px}
 .dq-table th,.dq-table td{border:1px solid #E4D9D8;padding:6px 5px;vertical-align:middle}
 .dq-table thead th{background:#FAF5F5;font-weight:800;color:#4C4647;text-align:center;font-size:12px;line-height:1.25}
 .dq-table thead tr:nth-child(2) th{font-size:11px;font-weight:700;color:var(--sub);background:#FCF9F9}
@@ -320,7 +320,7 @@ textarea.inp{min-height:100px;line-height:1.5;resize:vertical}
 .dq-num.slow{color:#C94D46;background:#FDF0EF}
 .dq-num.dq-err{color:#C94D46}
 .dq-num::-webkit-inner-spin-button,.dq-num::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-.dq-cell-rem{min-width:86px;width:110px;padding:4px 4px!important}
+.dq-cell-rem{min-width:115px;width:145px;padding:4px 4px!important}
 .dq-rem{width:100%;min-width:74px;padding:5px 6px;border-radius:8px;border:1.5px solid transparent;background:#FAF7F7;font-size:12px;color:var(--txt);outline:none}
 .dq-rem:focus{border-color:var(--p);background:#fff}
 .dq-cell-t{width:76px;text-align:center;padding:4px 3px!important}
@@ -885,6 +885,45 @@ async function handleHashInit(){
         toast('☁️ 云同步已自动绑定！');
       }
     }catch(e){toast('同步链接解析失败')}
+  }else if(h.startsWith('#patchday=')){
+    try{
+      const p=await unpackData(h.slice(10));
+      if(!p||!p.date||!Array.isArray(p.tasks))throw 0;
+      const ds=p.date;
+      if(p.requireApprove!==undefined)S.requireApprove=!!p.requireApprove;
+      if(p.skipHabits)S.dayTasks.forEach(t=>{if(t.isHabit)S.skipHabit[`${ds}#${t.id}`]=true});
+      S.dayTasks=S.dayTasks.filter(t=>t.isHabit||t.date!==ds);
+      S.done[ds]={};S.dayMeta[ds]={};
+      const wk=weekKey(parse(ds)),mk=monthKey(parse(ds));
+      p.tasks.forEach((it,idx)=>{
+        let mpId='',wpId='';
+        if(it.linkMonthTitle){
+          let mp=S.monthPlans.find(m=>(m.title||'').includes(it.linkMonthTitle));
+          if(!mp){
+            const subj=it.subject||'数学',col=SUBJ[subj]||SUBJ.其他,ic=it.icon||SUBJ_ICON[subj]||'📐';
+            mp={id:uid(),monthKey:mk,title:it.linkMonthTitle,subject:subj,color:col,icon:ic,totalQty:0,startNum:1,unit:'',weekKeys:[wk],note:'',bonusStars:MONTH_BONUS,manualDone:false,celebrated:false,createdAt:Date.now()};
+            S.monthPlans.push(mp);
+          }
+          mpId=mp.id;
+          let wp=S.weekPlans.find(w=>w.monthPlanId===mp.id&&w.weekKey===wk);
+          if(!wp){
+            wp={id:uid(),monthPlanId:mp.id,weekKey:wk,weekSeq:1,title:mp.title,subject:mp.subject,color:mp.color,icon:mp.icon,detailMode:'repeat',subtasksText:'',rangeStart:1,rangeEnd:1,rangeUnit:'',daysOfWeek:[1,2,3,4,5],prefTime:'18:30',duration:it.duration||10,starsPerDay:it.stars||2,note:'',dailyGenerated:true,bonusStars:WEEK_BONUS,manualDone:false,celebrated:false,createdAt:Date.now()};
+            S.weekPlans.push(wp);
+          }else wp.dailyGenerated=true;
+          wpId=wp.id;
+        }
+        const id='d'+ds.replace(/-/g,'')+'_'+(idx+1);
+        const subj=it.subject||'其他',col=it.color||SUBJ[subj]||SUBJ.其他,ic=it.icon||SUBJ_ICON[subj]||'📝';
+        S.dayTasks.push({id,weekPlanId:wpId,monthPlanId:mpId,date:ds,isHabit:false,habitDays:[],title:it.title,subject:subj,color:col,icon:ic,startTime:'',duration:it.duration||20,stars:it.stars||1,note:'',subtasks:[],seq:idx+1});
+        if(it.done)S.done[ds][id]=Object.assign({s:it.stars||1,ok:false},it.done);
+        if(it.meta)S.dayMeta[ds][id]=Object.assign({},it.meta);
+      });
+      cur=ds;view='day';dayMode='sheet';S.updatedAt=Date.now();
+      save();
+      if(typeof history!=='undefined'&&history.replaceState)history.replaceState(null,'',location.pathname+location.search);
+      afterChange(true,true);render();
+      toast(`✅ 已更新 ${ds} 的日记录（共 ${p.tasks.length} 项）`);
+    }catch(e){toast('导入日记录失败：请重试')}
   }
 }
 
