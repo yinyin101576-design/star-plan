@@ -1,0 +1,1909 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="星星计划">
+<meta name="theme-color" content="#E88D87">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<title>星星学习计划</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --p:#E88D87;--p-deep:#D46F68;--p-tint:#FCECEB;
+  --bg:#F7F1F2;--txt:#2B292A;--sub:#8F888A;--line:#EFE7E8;
+  --ok:#4EA885;--pend:#E6A23C;--red:#DF6464;--gold:#D99B26;
+}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--txt);font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif;-webkit-user-select:none;user-select:none}
+input,select,textarea{-webkit-user-select:text;user-select:text;font:inherit;color:inherit}
+button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;padding:0}
+
+/* 顶部暖粉区域 */
+.shell{max-width:920px;margin:0 auto;padding-top:calc(env(safe-area-inset-top) + 10px)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;padding:4px 20px 10px;gap:12px}
+.top-left{min-width:0;flex:1}
+.big-title{font-size:28px;font-weight:900;letter-spacing:-.3px;display:flex;align-items:center;gap:4px;cursor:pointer;flex-wrap:wrap}
+.big-title .yr{color:var(--p)}
+.big-title .chev{color:var(--p);font-weight:700;font-size:24px}
+.who-sub{font-size:13px;color:var(--sub);margin-top:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.top-right{display:flex;gap:8px;align-items:center;flex:none;padding-top:4px}
+.star-pill{background:#FFF6DF;border:1.5px solid #F7DF9C;color:#7C5500;font-weight:800;font-size:16px;padding:8px 14px;border-radius:999px}
+.parent-btn{position:relative;background:#fff;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;color:var(--txt);box-shadow:0 2px 10px rgba(120,70,70,.08);display:inline-flex;align-items:center;gap:5px}
+.parent-btn.on{background:var(--p);color:#fff}
+.badge-dot{background:var(--red);color:#fff;font-size:11px;font-weight:800;min-width:18px;height:18px;border-radius:999px;display:grid;place-items:center;padding:0 5px}
+
+/* Structured 7天周条 */
+.weekstrip{display:flex;align-items:center;gap:4px;padding:4px 12px 14px}
+.strip-arrow{width:34px;height:44px;font-size:24px;color:var(--sub);border-radius:12px;flex:none}
+.strip-days{flex:1;display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.sday{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 2px;cursor:pointer;border-radius:14px}
+.sday .swd{font-size:12px;color:var(--sub);font-weight:600}
+.sday .snum{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:17px;font-weight:700;color:var(--txt);transition:.15s}
+.sday.istoday .snum{color:var(--p-deep);background:#F2E3E3}
+.sday.sel .snum{background:var(--p);color:#fff;box-shadow:0 4px 12px rgba(232,141,135,.4)}
+.sday .sdots{display:flex;gap:3px;min-height:8px;align-items:center;justify-content:center}
+.sday .sdots i{width:6px;height:6px;border-radius:50%;display:block}
+
+/* 白色圆角主面板 */
+.sheet-main{background:#fff;border-radius:30px 30px 0 0;min-height:calc(100vh - 180px);padding:18px 20px calc(env(safe-area-inset-bottom) + 115px);box-shadow:0 -4px 24px rgba(120,70,70,.06)}
+.sheet-handle{width:38px;height:4px;border-radius:99px;background:#E5DCDC;margin:0 auto 14px}
+
+/* 3步连贯导航条 */
+.stepper{display:flex;align-items:center;justify-content:center;gap:6px;background:#FAF6F6;border-radius:14px;padding:8px 12px;margin-bottom:14px;font-size:12px;font-weight:700;color:var(--sub);flex-wrap:wrap}
+.stepper .st-step{padding:4px 10px;border-radius:999px;cursor:pointer}
+.stepper .st-step.on{background:var(--p-tint);color:var(--p-deep)}
+
+/* 通用组件 */
+.card{background:#FAF7F7;border-radius:22px;padding:16px 18px;margin-bottom:14px;border:1.5px solid #F2EAEA}
+.card.white{background:#fff;box-shadow:0 3px 16px rgba(120,70,70,.06)}
+.card h3{margin:0 0 10px;font-size:18px}
+.sec{display:flex;justify-content:space-between;align-items:center;margin:18px 0 10px;gap:10px;flex-wrap:wrap}
+.sec h3{margin:0;font-size:18px;font-weight:800}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sub{font-size:13px;color:var(--sub)}
+.link{color:var(--p-deep);font-weight:700;font-size:13px;padding:4px 6px}
+.btn{background:var(--p);color:#fff;border-radius:14px;padding:11px 18px;font-weight:700;font-size:15px;white-space:nowrap;box-shadow:0 3px 10px rgba(232,141,135,.28)}
+.btn.ghost{background:var(--p-tint);color:var(--p-deep);box-shadow:none}
+.btn.ok{background:var(--ok);box-shadow:0 3px 10px rgba(78,168,133,.25)}
+.btn.danger{background:#FDECEC;color:var(--red);box-shadow:none}
+.btn.sm{padding:8px 13px;font-size:13px;border-radius:11px}
+.btn.big{font-size:18px;padding:14px 40px}
+.mini{background:#F6EFEF;color:var(--p-deep);border-radius:10px;padding:6px 11px;font-size:13px;font-weight:700;white-space:nowrap}
+.mini.warn{background:#FDECEC;color:var(--red)}
+.mini.ok{background:#E8F6F0;color:#2E7D5B}
+.empty{text-align:center;padding:28px 16px;color:var(--sub);font-size:15px}
+
+/* 4段堆叠进度条 */
+.sbar{height:10px;background:#EFE8E8;border-radius:999px;overflow:hidden;display:flex;margin-top:8px}
+.sbar .s-ok{background:var(--ok);height:100%}
+.sbar .s-pend{background:var(--pend);height:100%}
+.sbar .s-over{background:var(--red);height:100%}
+.sbar .s-todo{background:#E7CBC9;height:100%}
+.bar{height:9px;background:#EFE8E8;border-radius:999px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#F2ACA7,var(--p));border-radius:999px;transition:width .5s}
+
+/* 日计划：进度概览条 & 逾期提醒 */
+.day-summary{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#FAF7F7;border-radius:18px;padding:12px 15px;margin-bottom:14px;flex-wrap:wrap}
+.day-summary b{font-size:15px}
+.alert-strip{background:#FFF2F2;border:1.5px solid #F7CACA;border-radius:16px;padding:11px 14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#B83B3B;font-size:14px;font-weight:700;flex-wrap:wrap}
+
+/* Structured 垂直时间轴 */
+.timeline{position:relative;padding:4px 0}
+.tl-row{display:flex;align-items:stretch;gap:12px;min-height:76px}
+.tl-time{width:46px;flex:none;text-align:right;font-size:12px;font-weight:700;color:var(--sub);padding-top:16px;font-variant-numeric:tabular-nums}
+.tl-axis{width:50px;flex:none;display:flex;flex-direction:column;align-items:center;position:relative}
+.tl-line{position:absolute;top:0;bottom:0;left:50%;width:0;border-left:2px dashed #E7DCDC;transform:translateX(-50%);z-index:0}
+.tl-row:first-child .tl-line{top:26px}
+.tl-row:last-child .tl-line{bottom:auto;height:26px}
+.tl-node{position:relative;z-index:1;margin-top:6px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:#F3ECEC;border:3px solid #fff;box-shadow:0 2px 8px rgba(100,60,60,.08)}
+.tl-row.next .tl-node{background:var(--p);color:#fff;box-shadow:0 4px 14px rgba(232,141,135,.45)}
+.tl-row.ok .tl-node{background:#E3F4EC}
+.tl-row.pend .tl-node{background:#FDF3DF}
+.tl-row.overdue .tl-node{background:#FDEAEA}
+.tl-body{flex:1;min-width:0;padding:8px 0 18px;display:flex;align-items:flex-start;gap:10px}
+.tl-content{flex:1;min-width:0;cursor:pointer}
+.tl-meta{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:3px}
+.tl-title{font-size:17px;font-weight:700;line-height:1.35}
+.tl-row.ok .tl-title{text-decoration:line-through;color:#8EA89D}
+.tl-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}
+.tag{font-size:11px;padding:2px 8px;border-radius:999px;font-weight:700;color:#fff}
+.tag.plan{background:var(--p-tint);color:var(--p-deep);cursor:pointer}
+.tag.wait{background:#FDF0D5;color:#A66A00}
+.tag.miss{background:#FDE8E8;color:#C0392B}
+.sub-pill{display:inline-flex;align-items:center;gap:4px;background:#F4F0F0;color:#5D5759;font-size:12px;font-weight:700;padding:3px 9px;border-radius:8px;cursor:pointer}
+.sub-list{margin-top:8px;padding:8px 10px;background:#FAF7F7;border-radius:12px;display:flex;flex-direction:column;gap:6px}
+.sub-item{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.sub-box{width:20px;height:20px;border-radius:6px;border:2px solid #D5CACA;display:grid;place-items:center;font-size:12px;font-weight:900;color:#fff;flex:none}
+.sub-item.sdone .sub-box{background:var(--ok);border-color:var(--ok)}
+.sub-item.sdone span{text-decoration:line-through;color:var(--sub)}
+.tl-right{display:flex;align-items:center;gap:8px;padding-top:6px;flex:none}
+.tstars{font-weight:800;color:var(--gold);font-size:14px;white-space:nowrap}
+.ring-chk{width:34px;height:34px;border-radius:50%;border:2.5px solid var(--p);display:grid;place-items:center;font-size:17px;font-weight:900;color:#fff;flex:none;transition:.15s;cursor:pointer}
+.tl-row.ok .ring-chk{background:var(--ok);border-color:var(--ok)}
+.tl-row.pend .ring-chk{background:var(--pend);border-color:var(--pend);font-size:15px}
+.tl-gap{display:flex;align-items:center;gap:12px;min-height:38px}
+.tl-gap .tl-axis{min-height:38px}
+.tl-gap .tl-line{top:0;bottom:0}
+.tl-gap-txt{flex:1;font-size:12px;color:var(--sub);display:flex;align-items:center;gap:10px;padding:4px 0}
+.gap-add{color:var(--p-deep);background:var(--p-tint);padding:3px 10px;border-radius:999px;font-weight:700;font-size:12px}
+
+/* 周/月导航与计划卡片 */
+.pnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.nav-btn{width:40px;height:40px;border-radius:12px;background:#FAF7F7;font-size:24px;color:var(--p-deep);flex:none}
+.nav-btn.s{width:34px;height:34px;font-size:20px}
+.pcard{background:#fff;border-radius:22px;padding:16px 18px;margin-bottom:14px;border:1.5px solid #EFE7E8;box-shadow:0 3px 14px rgba(120,70,70,.05)}
+.pcard.pdone{background:#F6FCF9;border-color:#BFE6D4}
+.pcard-top{display:flex;align-items:flex-start;gap:12px}
+.pcard-icon{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font-size:26px;flex:none}
+.pcard-main{flex:1;min-width:0}
+.pcard-title{font-size:18px;font-weight:800;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.pcard-pct{font-size:20px;font-weight:900;color:var(--p-deep);text-align:right;white-space:nowrap}
+.pcard.pdone .pcard-pct{color:var(--ok)}
+.pcard-counts{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;margin-top:8px;font-weight:700}
+.c-ok{color:var(--ok)}.c-pend{color:#C68112}.c-todo{color:var(--p-deep)}.c-over{color:var(--red)}
+.ladder{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:8px}
+.lrow{display:flex;align-items:center;gap:10px;background:#FAF7F7;border-radius:13px;padding:9px 11px;font-size:13px;flex-wrap:wrap}
+.lrow-info{flex:1;min-width:160px}
+.lrow-info b{display:block;font-size:14px}
+.lrow-prog{width:110px;flex:none}
+.pchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.pchip{font-size:12px;padding:5px 9px;border-radius:10px;display:inline-flex;align-items:center;gap:4px;font-weight:600;border:1.5px solid #ECE3E3;background:#FAF7F7;color:#4A4546;cursor:pointer}
+.pchip.ok{background:#EAF8F1;border-color:#B7E4CE;color:#277A59}
+.pchip.pend{background:#FFF6E5;border-color:#F6DDA9;color:#9A6200}
+.pchip.overdue{background:#FDECEC;border-color:#F5C2C2;color:#B83B3B;font-weight:700}
+.pchip.today{background:var(--p-tint);border-color:#F1C3C0;color:var(--p-deep);font-weight:700}
+.pcard-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;justify-content:flex-end}
+
+/* 按科分组的紧凑周计划卡片 */
+.wk-group{background:#fff;border:1.5px solid #EFE7E8;border-radius:20px;margin-bottom:12px;overflow:hidden;box-shadow:0 2px 12px rgba(120,70,70,.04)}
+.wk-ghd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#FAF6F6;border-bottom:1px solid #EFE7E8}
+.wk-item{padding:12px 14px;border-bottom:1px solid #F2EAEA}
+.wk-item:last-child{border-bottom:none}
+.wk-item.pdone{background:#F6FCF9}
+.wk-itop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.wk-ititle{font-size:15px;font-weight:800;line-height:1.35}
+.wk-imeta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px;font-size:12px;color:var(--sub)}
+.wk-iact{display:flex;align-items:center;gap:6px;flex:none}
+.wk-badge{font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;background:#F5EFEF;color:var(--sub);white-space:nowrap}
+.wk-badge.ok{background:#E8F6F0;color:#277A59}
+.wk-badge.over{background:#FDECEC;color:var(--red)}
+.wk-fbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+
+/* 7天总览小格子 & 月日历 */
+.weekgrid{display:grid;grid-template-columns:repeat(7,minmax(94px,1fr));gap:8px;overflow-x:auto;padding-bottom:4px}
+.wday{background:#FAF7F7;border-radius:16px;padding:9px 7px;min-height:150px;display:flex;flex-direction:column;gap:5px;border:2px solid transparent;cursor:pointer}
+.wday.istoday{border-color:var(--p)}
+.wday.alldone{background:#F4FBF7}
+.wdh{display:flex;align-items:baseline;gap:4px;justify-content:center;margin-bottom:2px;color:var(--sub);font-size:12px}
+.wdh b{font-size:18px;color:var(--txt)}
+.wt{display:flex;gap:4px;align-items:center;font-size:11px;background:#fff;border-radius:7px;padding:4px 5px}
+.wtt{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.wt.ok{background:#E3F5EC;color:#2D7D5B}.wt.pend{background:#FDF3DF}.wt.miss{background:#FDECEC;color:#B83B3B}
+.wdf{margin-top:auto;text-align:center;font-size:11px;color:var(--sub);font-weight:700;padding-top:4px}
+.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.mhead{text-align:center;color:var(--sub);font-size:13px;font-weight:700;padding:4px 0}
+.mcell{aspect-ratio:1/.82;background:#FAF7F7;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:2px solid transparent;cursor:pointer}
+.mcell b{font-size:16px}.mcell span{font-size:11px;color:var(--sub)}
+.mcell.out{opacity:.32}.mcell.istoday{border-color:var(--p)}
+.mcell.c-full{background:#E8F8F0}.mcell.c-part{background:var(--p-tint)}.mcell.c-miss{background:#FDECEC}.mcell.c-miss span{color:var(--red);font-weight:700}
+.statrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:#FAF7F7;border-radius:18px;padding:13px 10px;text-align:center}
+.stat b{display:block;font-size:23px}.stat span{color:var(--sub);font-size:12px}
+
+/* 奖励 & 徽章 */
+.level{display:flex;align-items:center;gap:18px;background:linear-gradient(135deg,#FCE0B6,#F4A29A);color:#4F2824;border:none}
+.level .lvicon{font-size:62px;line-height:1}.level h2{margin:0 0 4px}
+.level .bar{background:#ffffff66;height:12px}.level .bar i{background:#fff}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px}
+.reward{background:#FAF7F7;border-radius:20px;padding:16px 12px;text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center;border:1.5px solid #EFE7E8}
+.ricon{font-size:42px}.rtitle{font-weight:700;font-size:15px}.rcost{color:var(--gold);font-weight:800;font-size:17px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:10px}
+.badge{background:#FAF7F7;border-radius:18px;padding:12px 8px;text-align:center}
+.badge .bi{font-size:38px}.badge b{display:block;font-size:13px;margin-top:4px}.badge small{color:var(--sub);font-size:11px}
+.badge.locked{opacity:.38;filter:grayscale(1)}
+.hrow{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;gap:10px}
+.plus{color:var(--ok);font-weight:800}.minus{color:var(--red);font-weight:800}
+
+/* 底部胶囊导航 + 分离式珊瑚圆加号 */
+.nav-dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);display:flex;align-items:center;gap:10px;z-index:20;max-width:calc(100vw - 20px)}
+.tabs{background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:999px;box-shadow:0 8px 28px rgba(100,60,60,.14);display:flex;padding:5px;gap:2px;border:1px solid #F2E7E7}
+.tabs button{display:flex;flex-direction:column;align-items:center;padding:7px 17px;border-radius:999px;font-size:11px;color:var(--sub);font-weight:700;white-space:nowrap}
+.tabs button span{font-size:21px;line-height:1.2}
+.tabs button.on{background:var(--p-tint);color:var(--p-deep)}
+.fab{width:56px;height:56px;border-radius:50%;background:var(--p);color:#fff;font-size:32px;font-weight:500;display:grid;place-items:center;box-shadow:0 6px 20px rgba(232,141,135,.5);flex:none;transition:transform .15s}
+.fab:active{transform:scale(.93)}
+
+/* 弹窗与表单 */
+.modal{position:fixed;inset:0;background:rgba(43,41,42,.38);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.modal.hidden{display:none}
+.sheet{background:#fff;border-radius:28px;padding:22px;width:100%;max-width:620px;max-height:90vh;overflow:auto;animation:pop .22s}
+@keyframes pop{from{transform:scale(.93);opacity:0}}
+.sheet h3{margin:0 0 8px;font-size:21px}
+label{display:block;font-size:13px;color:var(--sub);margin:12px 0 6px;font-weight:700}
+.inp{width:100%;padding:11px 13px;border-radius:13px;border:1.5px solid #EAE0E0;font-size:16px;background:#FCF9F9;outline:none;-webkit-appearance:none;appearance:none}
+.inp:focus{border-color:var(--p)}
+textarea.inp{min-height:100px;line-height:1.5;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{background:#F5EFEF;border-radius:11px;padding:7px 12px;font-size:13px;font-weight:700;color:#5A5354;display:inline-flex;flex-direction:column;align-items:center}
+.chip small{font-size:11px;opacity:.75;font-weight:500}
+.chip.on{background:var(--p);color:#fff}
+.ichip{width:44px;height:44px;font-size:22px;border-radius:12px;background:#FAF6F6}
+.ichip.on{background:var(--p-tint);box-shadow:0 0 0 2.5px var(--p)}
+.seg{display:flex;background:#F5EFEF;border-radius:13px;padding:3px;margin-bottom:10px;gap:3px}
+.seg button{flex:1;padding:9px 6px;border-radius:10px;font-weight:700;color:var(--sub);font-size:13px}
+.seg button.on{background:#fff;color:var(--p-deep);box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.quick{margin-top:6px;display:flex;gap:10px;flex-wrap:wrap}
+.hint{font-size:12px;color:var(--sub);margin-top:7px;line-height:1.55}
+.mbtns{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;flex-wrap:wrap}
+.mbtns .danger{margin-right:auto}
+.preview-box{background:#FAF6F6;border:1.5px solid #EFE2E2;border-radius:16px;padding:12px;margin-top:12px}
+.pv-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px;font-weight:800;color:var(--p-deep);gap:8px;flex-wrap:wrap}
+.pv-list{max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.pv-item{display:flex;align-items:center;gap:8px;background:#fff;border-radius:10px;padding:7px 10px;font-size:13px}
+.pv-d{color:var(--p-deep);font-weight:700;white-space:nowrap}
+.pv-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv-del{color:var(--sub);font-size:14px;padding:2px 6px;border-radius:6px;background:#F5EFEF}
+.fab-opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#FAF7F7;border:1.5px solid #EFE5E5;border-radius:18px;padding:15px 16px;margin-bottom:10px}
+.fab-opt span{font-size:32px;line-height:1}
+.fab-opt b{display:block;font-size:17px;margin-bottom:2px}
+.fab-opt small{font-size:13px;color:var(--sub)}
+.trow{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.trow:last-child{border-bottom:none}
+.pin{text-align:center}
+.dots{display:flex;justify-content:center;gap:18px;margin:18px 0 22px}
+.dots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--p)}.dots i.f{background:var(--p)}
+.dots.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.pad{display:grid;grid-template-columns:repeat(3,74px);gap:12px;justify-content:center;margin-bottom:12px}
+.pad button{height:74px;border-radius:50%;background:#FAF5F5;font-size:26px;font-weight:700}
+.celeb{text-align:center;padding:10px}
+.cicon{font-size:90px;animation:bounce 1s infinite;line-height:1.2}
+@keyframes bounce{50%{transform:translateY(-10px) scale(1.06)}}
+.celeb h2{font-size:25px;margin:10px 0}.celeb p{font-size:16px;color:#555;margin:0 0 22px;line-height:1.6}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 18px);transform:translate(-50%,-160%);background:#2B292A;color:#fff;padding:12px 20px;border-radius:999px;font-size:15px;z-index:80;transition:.3s;opacity:0;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{transform:translate(-50%,0);opacity:1}
+#fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:70}
+.fly{position:fixed;z-index:65;font-size:26px;font-weight:900;color:var(--gold);pointer-events:none;animation:fly 1s forwards;transform:translate(-50%,-50%)}
+@keyframes fly{to{transform:translate(-50%,-130px) scale(1.4);opacity:0}}
+@media (max-width:680px){
+  .big-title{font-size:23px}
+  .tabs button{padding:7px 11px;font-size:11px}
+  .tabs button span{font-size:19px}
+  .fab{width:50px;height:50px;font-size:28px}
+  .weekgrid{grid-template-columns:repeat(7,108px)}
+}
+
+/* 《作业日日清》表格视图 */
+.dq-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.dq-sheet{background:#FFFEFD;border:1.5px solid #E5D9D8;border-radius:20px;padding:16px 14px;box-shadow:0 3px 16px rgba(120,70,70,.05)}
+.dq-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.dq-title{font-size:21px;font-weight:900;letter-spacing:2px;margin:0 auto}
+.dq-weather{display:flex;gap:6px;align-items:center}
+.dq-wbtn{width:32px;height:32px;border-radius:50%;background:#FAF4F4;font-size:17px;display:grid;place-items:center;border:1.5px solid transparent}
+.dq-wbtn.on{background:var(--p-tint);border-color:var(--p);box-shadow:0 2px 6px rgba(232,141,135,.3)}
+.dq-meta-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 4px 10px;border-bottom:2px solid #DDD1D0;font-size:13px;flex-wrap:wrap}
+.dq-sign{background:#FAF4F4;border:1.5px dashed #D9CACA;border-radius:999px;padding:4px 12px;font-weight:700;color:var(--sub);font-size:12px}
+.dq-sign.on{background:#E8F6F0;border-style:solid;border-color:#9AD6BA;color:#277A59}
+.dq-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.dq-table{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
+.dq-table th,.dq-table td{border:1px solid #E4D9D8;padding:6px 5px;vertical-align:middle}
+.dq-table thead th{background:#FAF5F5;font-weight:800;color:#4C4647;text-align:center;font-size:12px;line-height:1.25}
+.dq-table thead tr:nth-child(2) th{font-size:11px;font-weight:700;color:var(--sub);background:#FCF9F9}
+.dq-subj{width:46px;text-align:center;font-weight:800;font-size:13px;background:#FCF9F9}
+.dq-subj-box{display:flex;flex-direction:column;align-items:center;gap:5px}
+.dq-subj-pill{display:inline-block;padding:5px 6px;border-radius:9px;color:#fff;font-size:12px;line-height:1.2;writing-mode:horizontal-tb}
+.dq-subj-add{width:22px;height:22px;border-radius:50%;background:#F2E9E8;color:#7C7273;font-size:14px;font-weight:700;display:grid;place-items:center;line-height:1;transition:.15s}
+.dq-subj-add:hover,.dq-subj-add.on{background:var(--p-tint);color:var(--p-deep)}
+.dq-todo{text-align:left;padding:7px 9px!important}
+.dq-todo-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dq-todo-txt{font-size:14px;font-weight:700;line-height:1.35}
+.dq-todo-txt.is-done{text-decoration:line-through;color:#8EA89D}
+.dq-cell-c{width:38px;text-align:center}
+.dq-cell-n{width:54px;text-align:center;padding:4px 3px!important}
+.dq-chk,.dq-fail{width:30px;height:30px;border-radius:8px;display:inline-grid;place-items:center;font-size:16px;font-weight:900;border:1.5px solid #E5D9D8;background:#fff;color:#fff}
+.dq-chk.ok{background:var(--ok);border-color:var(--ok)}
+.dq-chk.pend{background:var(--pend);border-color:var(--pend);font-size:14px}
+.dq-fail{color:#C8BABA}
+.dq-fail.on{background:#FDECEC;border-color:var(--red);color:var(--red)}
+.dq-num{width:46px;text-align:center;padding:5px 2px;border-radius:8px;border:1.5px solid transparent;background:#FAF7F7;font-size:14px;font-weight:700;color:var(--txt);outline:none;-moz-appearance:textfield}
+.dq-num:focus{border-color:var(--p);background:#fff}
+.dq-num.fast{color:#277A59;background:#EDF9F3}
+.dq-num.slow{color:#C94D46;background:#FDF0EF}
+.dq-num.dq-err{color:#C94D46}
+.dq-num::-webkit-inner-spin-button,.dq-num::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.dq-cell-rem{min-width:86px;width:110px;padding:4px 4px!important}
+.dq-rem{width:100%;min-width:74px;padding:5px 6px;border-radius:8px;border:1.5px solid transparent;background:#FAF7F7;font-size:12px;color:var(--txt);outline:none}
+.dq-rem:focus{border-color:var(--p);background:#fff}
+.dq-cell-t{width:76px;text-align:center;padding:4px 3px!important}
+.dq-start{width:72px;text-align:center;padding:4px 2px;border-radius:8px;border:1.5px solid transparent;background:#FAF7F7;font-size:12px;font-weight:700;color:var(--txt);outline:none}
+.dq-start:focus{border-color:var(--p);background:#fff}
+.timer-pill{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#F5EFEF;color:var(--p-deep);white-space:nowrap}
+.timer-pill.run{background:var(--p);color:#fff;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.78}}
+.dq-add-row td{background:#FCFAFA;text-align:left;padding:5px 9px!important}
+.dq-qa{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dq-qa-inp{flex:1;min-width:140px;border:1px solid #E5D9D8;border-radius:8px;padding:5px 8px;font-size:13px;background:#fff;outline:none}
+.dq-qa-inp:focus{border-color:var(--p)}
+.dq-qa-min{width:54px;text-align:center;border:1px solid #E5D9D8;border-radius:8px;padding:5px 4px;font-size:12px;background:#fff;outline:none}
+.dq-qa-btn{background:var(--p-tint);color:var(--p-deep);border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.dq-act-btn{background:#F5EFEF;color:#6E6667;border-radius:7px;padding:2px 7px;font-size:11px;font-weight:700}
+.dq-act-btn.del:hover{background:#FDECEC;color:var(--red)}
+.dq-add-btn{font-size:12px;color:var(--sub);font-weight:700;padding:2px 6px;border-radius:6px}
+.dq-add-btn:hover{color:var(--p-deep);background:var(--p-tint)}
+.dq-footer{margin-top:10px;border:1px solid #E4D9D8;border-radius:14px;overflow:hidden;font-size:13px}
+.dq-frow{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid #EFE7E7;flex-wrap:wrap;background:#fff}
+.dq-frow:last-child{border-bottom:none}
+.dq-flbl{font-weight:800;color:#5D5556;min-width:68px;flex:none}
+.dq-line-inp{flex:1;min-width:160px;border:none;border-bottom:1.5px dashed #E2D5D5;padding:4px 6px;font-size:14px;background:transparent;outline:none}
+.dq-line-inp:focus{border-bottom-color:var(--p)}
+.dq-time-inp{border:1.5px solid #E5D9D8;border-radius:8px;padding:3px 7px;font-size:13px;font-weight:700;background:#FAF7F7}
+.dq-stars{display:inline-flex;gap:2px;align-items:center}
+.dq-star{font-size:18px;color:#DDD0D0;padding:0 1px;line-height:1}
+.dq-star.on{color:#F2AD38}
+.dq-encourage{text-align:center;font-size:12px;color:var(--sub);margin-top:10px;font-weight:600}
+@media print{
+  body{background:#fff}
+  .top-right,.weekstrip,.nav-dock,.dq-bar,.alert-strip,.dq-add-row,.dq-subj-add,.timer-pill,.sheet-handle,.dq-act-btn,.add-day-btn,.gap-add{display:none!important}
+  .shell{padding-top:0;max-width:100%}
+  .sheet-main{box-shadow:none;padding:0;min-height:auto;border-radius:0}
+  .dq-sheet{border:1.5px solid #888;box-shadow:none;padding:10px}
+  .dq-table{min-width:0;font-size:12px}
+  .dq-num,.dq-rem,.dq-start{background:transparent}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="top">
+    <div class="top-left">
+      <div class="big-title" id="bigTitle"></div>
+      <div class="who-sub" id="whoSub"></div>
+    </div>
+    <div class="top-right">
+      <button class="star-pill" id="balance" data-a="tab" data-v="reward"></button>
+      <button class="parent-btn" id="parentBtn" data-a="openParent"></button>
+    </div>
+  </header>
+  <div id="stripHost"></div>
+  <main class="sheet-main">
+    <div class="sheet-handle"></div>
+    <div id="view"></div>
+  </main>
+</div>
+
+<div class="nav-dock">
+  <nav class="tabs" id="tabs"></nav>
+  <button class="fab" data-a="fab" title="快速录入计划">＋</button>
+</div>
+<div id="modal" class="modal hidden"><div class="sheet" id="sheet"></div></div>
+<div id="toast" class="toast"></div>
+<canvas id="fx"></canvas>
+
+<script>
+/* ================== 基础常量与工具 ================== */
+const KEY='star-plan-v1', WEEK_BONUS=5, MONTH_BONUS=20;
+const WD=['周日','周一','周二','周三','周四','周五','周六'], WD_ORDER=[1,2,3,4,5,6,0];
+const SUBJ={语文:'#E88D87',数学:'#5E7FA3',英语:'#6AB096',阅读:'#E5A26E',复习:'#8E7CC3',运动:'#D99B43',生活:'#7C90A0',其他:'#9A949A'};
+const SUBJ_ICON={语文:'📖',数学:'📐',英语:'🔤',阅读:'📚',复习:'🧠',运动:'🏃',生活:'🎒',其他:'📝'};
+const UNITS=['单元','页','本','课','套','篇','首','个'];
+const ICONS=['📝','📐','📖','🔤','📚','✏️','💡','🧠','🎯','☀️','🌙','🎒','🏃','🎹','⏰','🌟'];
+const RICONS=['🎮','📺','🍦','📚','🧸','🎬','🏀','🍕','🎡','🚲','🎨','⚽','🍔','🎁','🏊','🧩'];
+const AVATARS=['🦁','🐯','🐼','🦊','🐶','🐱','🐵','🐲','🦖','🚀','⚽','🤖'];
+const LEVELS=[[0,'学习新兵','🌱'],[30,'勤奋小将','🌿'],[80,'自律达人','🌳'],[150,'学霸战士','⚔️'],[300,'知识骑士','🛡️'],[500,'学习大师','👑'],[800,'传奇学神','🚀'],[1200,'宇宙学霸','🌌']];
+const QUICK_BONUS=[[2,'上课认真听讲'],[3,'老师表扬'],[2,'主动学习'],[1,'字迹工整'],[-2,'上课说话被提醒'],[-3,'作业漏写/没写']];
+const CHEERS=['太棒了！','又搞定一个！💪','你真厉害！','坚持就是胜利！','继续加油！🔥','干得漂亮！✨'];
+const BADGES=[
+ {id:'first',icon:'🐣',name:'第一步',desc:'完成第1个任务',test:s=>s.count>=1},
+ {id:'t10',icon:'🥉',name:'小有成就',desc:'累计完成10个任务',test:s=>s.count>=10},
+ {id:'t50',icon:'🥈',name:'勤奋之星',desc:'累计完成50个任务',test:s=>s.count>=50},
+ {id:'t100',icon:'🥇',name:'百战百胜',desc:'累计完成100个任务',test:s=>s.count>=100},
+ {id:'t300',icon:'🏆',name:'超级学霸',desc:'累计完成300个任务',test:s=>s.count>=300},
+ {id:'s3',icon:'🔥',name:'三连胜',desc:'连续3天全部完成',test:s=>s.best>=3},
+ {id:'s7',icon:'⚡',name:'完美一周',desc:'连续7天全部完成',test:s=>s.best>=7},
+ {id:'s21',icon:'💎',name:'习惯养成',desc:'连续21天全部完成',test:s=>s.best>=21},
+ {id:'g1',icon:'🎯',name:'目标达成',desc:'完成1个周计划',test:s=>s.wg>=1},
+ {id:'g5',icon:'🏹',name:'神射手',desc:'完成5个周计划',test:s=>s.wg>=5},
+ {id:'m1',icon:'🌙',name:'月度冠军',desc:'完成1个月计划',test:s=>s.mg>=1},
+ {id:'r1',icon:'🎁',name:'第一份奖励',desc:'第一次兑换奖励',test:s=>s.rd>=1},
+];
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const [a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c||1)};
+const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const todayStr=()=>ymd(new Date());
+const mondayOf=d=>addDays(d,-((d.getDay()+6)%7));
+const weekKey=d=>ymd(mondayOf(d));
+const monthKey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}`;
+const md=d=>`${d.getMonth()+1}月${d.getDate()}日`;
+const mdShort=ds=>{const d=parse(ds);return `${d.getMonth()+1}/${d.getDate()}`};
+const weekShort=wk=>{const d=parse(wk);return `${d.getMonth()+1}/${d.getDate()}~${mdShort(ymd(addDays(d,6)))}`};
+const uid=()=>Math.random().toString(36).slice(2,10);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bar=r=>`<div class="bar"><i style="width:${Math.round(Math.min(1,Math.max(0,r))*100)}%"></i></div>`;
+function sbar(st){
+  const t=st.total||1;
+  return `<div class="sbar"><div class="s-ok" style="width:${st.ok/t*100}%"></div><div class="s-pend" style="width:${st.pend/t*100}%"></div><div class="s-over" style="width:${st.overdue/t*100}%"></div><div class="s-todo" style="width:${st.todo/t*100}%"></div></div>`;
+}
+function toMin(hhmm){const [h,m]=(hhmm||'19:30').split(':').map(Number);return (isNaN(h)?19:h)*60+(isNaN(m)?30:m)}
+function fromMin(mins){const c=Math.max(0,Math.min(23*60+55,mins));return `${pad(Math.floor(c/60))}:${pad(c%60)}`}
+
+/* ================== 三级连贯自动拆解纯函数 ================== */
+function weeksOfMonth(mk){
+  const [y,m]=mk.split('-').map(Number),first=new Date(y,m-1,1),last=new Date(y,m,0),res=[];
+  for(let w=mondayOf(first),idx=1;w<=last;w=addDays(w,7),idx++){
+    let inM=0;for(let i=0;i<7;i++)if(addDays(w,i).getMonth()===m-1)inM++;
+    const wk=ymd(w),end=ymd(addDays(w,6));
+    res.push({weekKey:wk,start:wk,end,inMonthDays:inM,label:`第${idx}周 (${mdShort(wk)}~${mdShort(end)})`});
+  }
+  return res;
+}
+function collectDates(startStr,endStr,weekdays){
+  if(!startStr||!endStr||startStr>endStr||!weekdays||!weekdays.length)return [];
+  const res=[];let d=parse(startStr),guard=0;
+  while(ymd(d)<=endStr&&guard++<400){if(weekdays.includes(d.getDay()))res.push(ymd(d));d=addDays(d,1)}
+  return res;
+}
+function splitMonthToWeeks(cfg){
+  const wks=cfg.weekKeys||[],W=wks.length,title=(cfg.title||'').trim();
+  if(!W||!title)return [];
+  const qty=parseInt(cfg.totalQty)||0,s=Math.max(1,parseInt(cfg.startNum)||1),u=(cfg.unit||'').trim();
+  if(qty>=W&&qty>0){
+    const base=Math.floor(qty/W),rem=qty%W,res=[];let curN=s;
+    for(let i=0;i<W;i++){
+      const cnt=base+(i<rem?1:0),a=curN,b=curN+cnt-1;curN+=cnt;
+      const lbl=a===b?`第${a}${u}`:`第${a}~${b}${u}`;
+      res.push({weekKey:wks[i],weekSeq:i+1,title:`${title}（${lbl}）`,detailMode:'range',rangeStart:a,rangeEnd:b,rangeUnit:u});
+    }
+    return res;
+  }
+  if(qty>1&&qty<W){
+    if(W%qty===0){
+      const parts=W/qty,res=[];
+      for(let i=0;i<W;i++){
+        const ui=Math.floor(i/parts),pi=(i%parts)+1;
+        const pl=parts===2?(pi===1?'上':'下'):`第${pi}部分`;
+        res.push({weekKey:wks[i],weekSeq:i+1,title:`${title}（第${s+ui}${u}·${pl}）`,detailMode:'subtasks',rangeStart:s+ui,rangeEnd:s+ui,rangeUnit:u});
+      }
+      return res;
+    }
+    const res=[];
+    for(let i=0;i<qty;i++){
+      const idx=Math.round(i*(W-1)/(qty-1));
+      res.push({weekKey:wks[idx],weekSeq:i+1,title:`${title}（第${s+i}${u}）`,detailMode:'subtasks',rangeStart:s+i,rangeEnd:s+i,rangeUnit:u});
+    }
+    return res;
+  }
+  return wks.map((wk,i)=>({weekKey:wk,weekSeq:i+1,title:W===1?title:`${title}（第${i+1}/${W}阶段）`,detailMode:'subtasks',rangeStart:1,rangeEnd:1,rangeUnit:u}));
+}
+function splitWeekToDays(wp,dates){
+  const D=dates.length,title=(wp.title||'').trim();
+  if(!D||!title)return [];
+  if(wp.detailMode==='subtasks'){
+    const lines=String(wp.subtasksText||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean),N=lines.length;
+    if(!N)return [];
+    const items=[];
+    if(N<=D){
+      for(let i=0;i<N;i++){const idx=N===1?0:Math.round(i*(D-1)/(N-1));items.push({date:dates[idx],title:lines[i]})}
+    }else{
+      const base=Math.floor(N/D),rem=N%D;let pos=0;
+      for(let i=0;i<D;i++){const cnt=base+(i<rem?1:0);for(let k=0;k<cnt;k++)items.push({date:dates[i],title:lines[pos++]})}
+    }
+    return items;
+  }
+  if(wp.detailMode==='range'){
+    const s=Math.max(1,parseInt(wp.rangeStart)||1),e=Math.max(s,parseInt(wp.rangeEnd)||s),u=(wp.rangeUnit||'页').trim()||'项',tot=e-s+1,items=[];
+    if(tot>=D){
+      const base=Math.floor(tot/D),rem=tot%D;let curN=s;
+      for(let i=0;i<D;i++){const cnt=base+(i<rem?1:0),a=curN,b=curN+cnt-1;curN+=cnt;
+        const lbl=a===b?`第${a}${u}`:`第${a}~${b}${u}`;items.push({date:dates[i],title:`${title}（${lbl}）`})}
+    }else{
+      for(let i=0;i<tot;i++){const idx=tot===1?0:Math.round(i*(D-1)/(tot-1));items.push({date:dates[idx],title:`${title}（第${s+i}${u}）`})}
+    }
+    return items;
+  }
+  return dates.map(ds=>({date:ds,title}));
+}
+function findFreeSlot(date,prefTime,duration,existingOnDate){
+  let start=toMin(prefTime||'19:30'),dur=Math.max(5,parseInt(duration)||20);
+  const ivs=(existingOnDate||[]).filter(t=>t.startTime).map(t=>({s:toMin(t.startTime),e:toMin(t.startTime)+(t.duration||20)}));
+  for(let g=0;g<40;g++){
+    const hit=ivs.find(iv=>start<iv.e&&(start+dur)>iv.s);
+    if(!hit)break;
+    start=Math.ceil((hit.e+5)/5)*5;
+    if(start>=21*60+30){start=21*60+30;break}
+  }
+  return fromMin(start);
+}
+
+/* ================== 数据初始化与旧版迁移 ================== */
+function defaultRewards(){
+  return [
+    {id:uid(),icon:'🎮',title:'周末多玩30分钟游戏',cost:30},
+    {id:uid(),icon:'🎬',title:'选一部电影全家看',cost:40},
+    {id:uid(),icon:'🍦',title:'吃一次冰淇淋',cost:25},
+    {id:uid(),icon:'🎡',title:'周末活动由我来定',cost:60},
+    {id:uid(),icon:'📚',title:'买一本想要的书',cost:80},
+    {id:uid(),icon:'🧸',title:'一个心仪的小玩具',cost:150},
+  ];
+}
+function makeDefault(){
+  const t=todayStr(),now=new Date(),mk=monthKey(now),curWk=weekKey(now);
+  const mWeeksAll=weeksOfMonth(mk);
+  let mWks=mWeeksAll.filter(w=>w.end>=t).map(w=>w.weekKey);
+  if(!mWks.length)mWks=[curWk];
+
+  const habits=[
+    {id:uid(),weekPlanId:'',monthPlanId:'',date:'',isHabit:true,habitDays:[1,2,3,4,5],from:t,title:'晨读：课文与古诗背诵',subject:'语文',color:SUBJ.语文,icon:'📖',startTime:'07:15',duration:15,stars:1,note:'大声朗读15分钟',subtasks:[],seq:0},
+    {id:uid(),weekPlanId:'',monthPlanId:'',date:'',isHabit:true,habitDays:[1,2,3,4,5],from:t,title:'早晨活力 · 检查书包出发',subject:'生活',color:SUBJ.生活,icon:'☀️',startTime:'07:35',duration:10,stars:1,note:'带齐课本和水杯',subtasks:[],seq:1},
+    {id:uid(),weekPlanId:'',monthPlanId:'',date:'',isHabit:true,habitDays:[1,2,3,4,5],from:t,title:'列今日作业清单',subject:'生活',color:SUBJ.生活,icon:'📝',startTime:'17:15',duration:10,stars:1,note:'各科作业先写在清单上',subtasks:[],seq:2},
+    {id:uid(),weekPlanId:'',monthPlanId:'',date:'',isHabit:true,habitDays:[1,2,3,4,5],from:t,title:'语文《课堂作业》与词语抄写',subject:'语文',color:SUBJ.语文,icon:'✍️',startTime:'17:30',duration:20,stars:1,note:'写完自查错别字',subtasks:[],seq:3},
+    {id:uid(),weekPlanId:'',monthPlanId:'',date:'',isHabit:true,habitDays:[1,2,3,4,5],from:t,title:'完成各科基础作业',subject:'其他',color:SUBJ.其他,icon:'✏️',startTime:'17:55',duration:25,stars:2,note:'对照清单逐项完成',
+      subtasks:[{id:uid(),text:'语文作业'},{id:uid(),text:'数学作业（“写理由”题不空着）'},{id:uid(),text:'英语作业'}],seq:4},
+    {id:uid(),weekPlanId:'',monthPlanId:'',date:'',isHabit:true,habitDays:[0,1,2,3,4],from:t,title:'整理书包 & 放松休息',subject:'生活',color:SUBJ.生活,icon:'🌙',startTime:'20:40',duration:10,stars:1,note:'睡前准备好明天的文具',subtasks:[],seq:5},
+  ];
+  const dayTasks=[...habits],monthPlans=[],weekPlans=[];
+
+  const existingFor=ds=>dayTasks.filter(x=>x.date===ds||(x.isHabit&&x.habitDays.includes(parse(ds).getDay())));
+  const generateWeekIntoDay=(wp)=>{
+    const wr={start:wp.weekKey,end:ymd(addDays(parse(wp.weekKey),6))};
+    const fromD=t>=wr.start&&t<=wr.end?t:wr.start;
+    let dates=collectDates(fromD,wr.end,wp.daysOfWeek);
+    if(dates.length<3)dates=collectDates(fromD,wr.end,[0,1,2,3,4,5,6]);
+    if(!dates.length)dates=[t];
+    const items=splitWeekToDays(wp,dates);
+    items.forEach((it,idx)=>{
+      const slot=findFreeSlot(it.date,wp.prefTime,wp.duration,existingFor(it.date));
+      dayTasks.push({id:uid(),weekPlanId:wp.id,monthPlanId:wp.monthPlanId,date:it.date,isHabit:false,habitDays:[],title:it.title,
+        subject:wp.subject,color:wp.color,icon:wp.icon,startTime:slot,duration:wp.duration,stars:wp.starsPerDay,note:wp.note,subtasks:[],seq:idx});
+    });
+    wp.dailyGenerated=items.length>0;
+  };
+
+  // 月计划1：阅读 1 本课外书（按页拆到周，本周已自动排入每天20:00）
+  const mp1={id:uid(),monthKey:mk,title:'阅读 1 本课外书',subject:'阅读',color:SUBJ.阅读,icon:'📖',totalQty:160,startNum:1,unit:'页',weekKeys:mWks,note:'每天读完简单说说讲了什么',bonusStars:MONTH_BONUS,manualDone:false,celebrated:false,createdAt:Date.now()};
+  monthPlans.push(mp1);
+  splitMonthToWeeks(mp1).forEach((w,i)=>{
+    const wp={id:uid(),monthPlanId:mp1.id,weekKey:w.weekKey,weekSeq:w.weekSeq,title:w.title,subject:mp1.subject,color:mp1.color,icon:mp1.icon,
+      detailMode:'range',subtasksText:'',rangeStart:w.rangeStart,rangeEnd:w.rangeEnd,rangeUnit:'页',daysOfWeek:[0,1,2,3,4,5,6],prefTime:'20:00',duration:20,starsPerDay:1,note:mp1.note,dailyGenerated:false,bonusStars:WEEK_BONUS,manualDone:false,celebrated:false,createdAt:Date.now()+i};
+    weekPlans.push(wp);
+    if(w.weekKey===curWk)generateWeekIntoDay(wp);
+  });
+
+  // 月计划2：英语复习 2 个单元（本周细化成3个小任务排入19:30）
+  let eWks=mWks.slice(0,2);if(!eWks.length)eWks=[curWk];
+  const mp2={id:uid(),monthKey:mk,title:'英语复习 2 个单元',subject:'英语',color:SUBJ.英语,icon:'🔤',totalQty:2,startNum:1,unit:'单元',weekKeys:eWks,note:'大声朗读+默写核心词',bonusStars:MONTH_BONUS,manualDone:false,celebrated:false,createdAt:Date.now()+10};
+  monthPlans.push(mp2);
+  splitMonthToWeeks(mp2).forEach((w,i)=>{
+    const isCur=w.weekKey===curWk;
+    const wp={id:uid(),monthPlanId:mp2.id,weekKey:w.weekKey,weekSeq:w.weekSeq,title:w.title,subject:mp2.subject,color:mp2.color,icon:mp2.icon,
+      detailMode:'subtasks',subtasksText:isCur?'听写 Unit 1 核心单词\n朗读 Unit 1 课文 2 遍\n完成 Unit 1 单元练习':'',rangeStart:1,rangeEnd:1,rangeUnit:'单元',
+      daysOfWeek:[1,2,3,4,5],prefTime:'19:30',duration:25,starsPerDay:2,note:mp2.note,dailyGenerated:false,bonusStars:WEEK_BONUS,manualDone:false,celebrated:false,createdAt:Date.now()+10+i};
+    weekPlans.push(wp);
+    if(isCur)generateWeekIntoDay(wp);
+  });
+
+  // 月计划3：数学期末复习 4 个单元（本周细化排入18:10）
+  const mp3={id:uid(),monthKey:mk,title:'数学期末复习 4 个单元',subject:'数学',color:SUBJ.数学,icon:'📐',totalQty:4,startNum:1,unit:'单元',weekKeys:mWks,note:'用“因为…所以…”把理由写完整',bonusStars:MONTH_BONUS,manualDone:false,celebrated:false,createdAt:Date.now()+20};
+  monthPlans.push(mp3);
+  splitMonthToWeeks(mp3).forEach((w,i)=>{
+    const isCur=w.weekKey===curWk;
+    const wp={id:uid(),monthPlanId:mp3.id,weekKey:w.weekKey,weekSeq:w.weekSeq,title:w.title,subject:mp3.subject,color:mp3.color,icon:mp3.icon,
+      detailMode:'subtasks',subtasksText:isCur?'复习数学第1单元例题与错题\n画条形统计图并写2条发现理由\n用“因为……所以……”练3道说理题':'',rangeStart:w.rangeStart||1,rangeEnd:w.rangeEnd||1,rangeUnit:'单元',
+      daysOfWeek:[1,2,3,4,5],prefTime:'18:10',duration:25,starsPerDay:2,note:mp3.note,dailyGenerated:false,bonusStars:WEEK_BONUS,manualDone:false,celebrated:false,createdAt:Date.now()+20+i};
+    weekPlans.push(wp);
+    if(isCur)generateWeekIntoDay(wp);
+  });
+
+  return {v:3,name:'小星',avatar:'🦁',pin:'1234',requireApprove:true,sound:true,lastLevel:0,badges:[],
+    monthPlans,weekPlans,dayTasks,rewards:defaultRewards(),done:{},subDone:{},dayMeta:{},dailyLog:{},skipHabit:{},timer:null,deferred:{},bonus:[],redeems:[]};
+}
+
+function normalize(o){
+  if(!o)return makeDefault();
+  const base={v:3,name:'小星',avatar:'🦁',pin:'1234',requireApprove:true,sound:true,lastLevel:0,badges:[],
+    monthPlans:[],weekPlans:[],dayTasks:[],rewards:defaultRewards(),done:{},subDone:{},dayMeta:{},dailyLog:{},skipHabit:{},timer:null,deferred:{},bonus:[],redeems:[]};
+  const s=Object.assign(base,{name:o.name,avatar:o.avatar,pin:o.pin,requireApprove:o.requireApprove,sound:o.sound,lastLevel:o.lastLevel,badges:o.badges,rewards:o.rewards,done:o.done,subDone:o.subDone,dayMeta:o.dayMeta,dailyLog:o.dailyLog,skipHabit:o.skipHabit,timer:o.timer,deferred:o.deferred,bonus:o.bonus,redeems:o.redeems});
+  if(o.v===3){
+    s.monthPlans=(o.monthPlans||[]).map(p=>Object.assign({totalQty:0,startNum:1,unit:'',weekKeys:[],note:'',bonusStars:MONTH_BONUS,manualDone:false,celebrated:false},p));
+    s.weekPlans=(o.weekPlans||[]).map(p=>Object.assign({monthPlanId:'',detailMode:'subtasks',subtasksText:'',rangeStart:1,rangeEnd:1,rangeUnit:'',daysOfWeek:[1,2,3,4,5],prefTime:'19:30',duration:25,starsPerDay:2,note:'',dailyGenerated:false,bonusStars:WEEK_BONUS,manualDone:false,celebrated:false},p));
+    s.dayTasks=(o.dayTasks||[]).map(t=>Object.assign({weekPlanId:'',monthPlanId:'',date:'',isHabit:false,habitDays:[],note:'',startTime:'19:00',duration:20,stars:1,subtasks:[],seq:0},t));
+  }else{
+    // 迁移 v1 (goals + tasks) 或 v2 (plans + tasks)
+    const oldTasks=o.tasks||[],oldPlans=o.plans||[];
+    if(Array.isArray(o.plans)){
+      oldPlans.forEach(p=>{
+        const col=SUBJ[p.subject]||SUBJ.其他;
+        if(p.scope==='month'){
+          s.monthPlans.push({id:p.id,monthKey:p.periodKey,title:p.title,subject:p.subject||'其他',color:col,icon:p.icon||'🌙',totalQty:p.endNum||0,startNum:p.startNum||1,unit:p.unit||'',weekKeys:[],note:p.note||'',bonusStars:p.bonusStars??MONTH_BONUS,manualDone:!!p.manualDone,celebrated:!!p.celebrated,createdAt:p.createdAt||Date.now()});
+        }else{
+          s.weekPlans.push({id:p.id,monthPlanId:p.monthId||'',weekKey:p.periodKey,weekSeq:1,title:p.title,subject:p.subject||'其他',color:col,icon:p.icon||'🗓️',detailMode:'subtasks',subtasksText:p.linesText||'',rangeStart:p.startNum||1,rangeEnd:p.endNum||1,rangeUnit:p.unit||'',daysOfWeek:p.weekdays||[1,2,3,4,5],prefTime:'19:30',duration:25,starsPerDay:p.stars||1,note:p.note||'',dailyGenerated:oldTasks.some(t=>t.planId===p.id&&t.type==='dates'),bonusStars:p.bonusStars??WEEK_BONUS,manualDone:!!p.manualDone,celebrated:!!p.celebrated,createdAt:p.createdAt||Date.now()});
+        }
+      });
+    }else if(o.goals){
+      for(const mk in (o.goals.month||{}))(o.goals.month[mk]||[]).forEach(g=>{
+        s.monthPlans.push({id:g.id,monthKey:mk,title:g.text,subject:'其他',color:SUBJ.其他,icon:'🌙',totalQty:0,startNum:1,unit:'',weekKeys:[],note:'',bonusStars:MONTH_BONUS,manualDone:!!g.done,celebrated:!!g.done,createdAt:Date.now()});
+      });
+      for(const wk in (o.goals.week||{}))(o.goals.week[wk]||[]).forEach(g=>{
+        s.weekPlans.push({id:g.id,monthPlanId:g.monthId||'',weekKey:wk,weekSeq:1,title:g.text,subject:'其他',color:SUBJ.其他,icon:'🎯',detailMode:'subtasks',subtasksText:'',rangeStart:1,rangeEnd:1,rangeUnit:'',daysOfWeek:[1,2,3,4,5],prefTime:'19:30',duration:25,starsPerDay:1,note:'',dailyGenerated:oldTasks.some(t=>(t.planId||t.goalId)===g.id&&t.type==='dates'),bonusStars:WEEK_BONUS,manualDone:!!g.done,celebrated:!!g.done,createdAt:Date.now()});
+      });
+    }
+    oldTasks.forEach((t,idx)=>{
+      const pid=t.planId||t.goalId||'',col=SUBJ[t.subject]||SUBJ.其他;
+      if(t.type==='repeat'){
+        s.dayTasks.push({id:t.id,weekPlanId:'',monthPlanId:'',date:'',isHabit:true,habitDays:t.days||[],from:t.from,until:t.until,title:t.title,subject:t.subject||'其他',color:col,icon:t.icon||'📝',startTime:'17:30',duration:20,stars:t.stars||1,note:t.note||'',subtasks:[],seq:idx});
+      }else{
+        const wp=s.weekPlans.find(w=>w.id===pid),mp=s.monthPlans.find(m=>m.id===pid);
+        (t.dates||[]).forEach(ds=>{
+          s.dayTasks.push({id:t.dates.length===1?t.id:uid(),weekPlanId:wp?wp.id:'',monthPlanId:mp?mp.id:(wp?wp.monthPlanId:''),date:ds,isHabit:false,habitDays:[],title:t.title,subject:t.subject||'其他',color:col,icon:t.icon||'📝',startTime:'19:30',duration:25,stars:t.stars||1,note:t.note||'',subtasks:[],seq:idx});
+        });
+      }
+    });
+  }
+  ['bonus','redeems','rewards','badges'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});
+  if(!s.rewards.length)s.rewards=defaultRewards();
+  s.done=s.done||{};s.subDone=s.subDone||{};s.dayMeta=s.dayMeta||{};s.dailyLog=s.dailyLog||{};s.skipHabit=s.skipHabit||{};if(!s.timer||!s.timer.taskId)s.timer=null;s.deferred=s.deferred||{};s.v=3;
+  return s;
+}
+let S;
+try{const raw=localStorage.getItem(KEY);S=raw?normalize(JSON.parse(raw)):makeDefault()}catch(e){S=makeDefault()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('保存失败：存储空间不足')}}
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+
+/* ================== 视图状态与日日清指标辅助 ================== */
+let view='day', cur=todayStr(), wkCur=mondayOf(new Date()), monCur=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+let parent=false, lastAct=Date.now(), renderedDay=todayStr();
+let dayMode='sheet', dayFilter='all', monthFilter='all', openQaBucket=null, weekMode='table', weekStateFilter='all', monthMode='table';
+const expandedSubs=new Set();
+const CIRCLED='①②③④⑤⑥⑦⑧⑨⑩⑪⑫';
+const DQ_BUCKETS=[
+  {key:'语文',label:'语文',color:SUBJ.语文},
+  {key:'数学',label:'数学',color:SUBJ.数学},
+  {key:'英语',label:'英语',color:SUBJ.英语},
+  {key:'其它',label:'其它',color:SUBJ.阅读}
+];
+function subjectBucket(subj){return (subj==='语文'||subj==='数学'||subj==='英语')?subj:'其它'}
+function getMeta(ds,task){
+  const m=(S.dayMeta[ds]&&S.dayMeta[ds][task.id])||{};
+  return {startTime:m.startTime!==undefined&&m.startTime!==null?m.startTime:'',est:m.est!==undefined&&m.est!==''?m.est:(task.duration||20),act:m.act!==undefined&&m.act!==null?m.act:'',wrong:m.wrong!==undefined&&m.wrong!==null?m.wrong:'',remark:m.remark!==undefined&&m.remark!==null?m.remark:'',fail:!!m.fail};
+}
+function dayMetricsSummary(ds){
+  const ts=tasksForDay(ds);let estTotal=0,actTotal=0,wrongTotal=0;
+  ts.forEach(t=>{const m=getMeta(ds,t);estTotal+=parseInt(m.est)||0;actTotal+=parseInt(m.act)||0;wrongTotal+=parseInt(m.wrong)||0});
+  return {estTotal,actTotal,wrongTotal};
+}
+function setMeta(ds,taskId,patch,inpEl){
+  S.dayMeta[ds]=S.dayMeta[ds]||{};
+  S.dayMeta[ds][taskId]=Object.assign({},S.dayMeta[ds][taskId]||{},patch);
+  save();
+  const sum=dayMetricsSummary(ds);
+  const eEl=$('#sheetEstSum'),aEl=$('#sheetActSum'),wEl=$('#sheetWrongSum');
+  if(eEl)eEl.textContent=sum.estTotal;
+  if(aEl)aEl.textContent=sum.actTotal;
+  if(wEl)wEl.textContent=sum.wrongTotal;
+  if(inpEl&&('act' in patch||'est' in patch)){
+    const t=S.dayTasks.find(x=>x.id===taskId);
+    if(t){
+      const m=getMeta(ds,t),a=parseInt(m.act)||0,e=parseInt(m.est)||0;
+      const rowInp=inpEl.closest('tr')&&inpEl.closest('tr').querySelector('[data-act]');
+      if(rowInp){rowInp.classList.toggle('fast',a>0&&e>0&&a<=e);rowInp.classList.toggle('slow',a>0&&e>0&&a>e)}
+    }
+  }
+}
+function getDailyLog(ds){
+  const def={weather:'sun',wakeTime:'07:05',sleepTime:'21:30',wrongCleared:false,memo:'',selfRate:{eff:0,acc:0,write:0},parentNote:'',schoolNote:'',signed:false};
+  const l=Object.assign(def,S.dailyLog[ds]||{});
+  l.selfRate=Object.assign({eff:0,acc:0,write:0},l.selfRate||{});
+  return l;
+}
+function setDailyLog(ds,patch){
+  const curLog=getDailyLog(ds);
+  S.dailyLog[ds]=Object.assign(curLog,patch);
+  save();
+}
+function fmtClock(sec){const s=Math.max(0,Math.floor(sec));return `${pad(Math.floor(s/60))}:${pad(s%60)}`}
+function startStopTimer(ds,taskId){
+  if(S.timer&&S.timer.ds===ds&&S.timer.taskId===taskId){
+    const mins=Math.max(1,Math.round((Date.now()-S.timer.startedAt)/60000));
+    const t=S.dayTasks.find(x=>x.id===taskId),est=t?(parseInt(getMeta(ds,t).est)||0):0;
+    S.timer=null;
+    setMeta(ds,taskId,{act:mins});
+    render();
+    toast(est>0?(mins<=est?`计时结束：实际 ${mins} 分钟，比预估快了 ${est-mins} 分钟！👏`:`计时结束：实际 ${mins} 分钟（预估 ${est} 分钟）`):`计时结束：实际用时 ${mins} 分钟`);
+  }else{
+    const now=new Date(),hhmm=`${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    S.timer={ds,taskId,startedAt:now.getTime()};
+    const curSt=(S.dayMeta[ds]&&S.dayMeta[ds][taskId]&&S.dayMeta[ds][taskId].startTime)||'';
+    if(!curSt)setMeta(ds,taskId,{startTime:hhmm});
+    else save();
+    render();
+    toast(curSt?'开始计时 ⏱ 完成后再点一次停止':`开始计时 ⏱（已记录开始时间 ${hhmm}）`);
+  }
+}
+
+function tasksForDay(ds){
+  const wd=parse(ds).getDay();
+  return S.dayTasks.filter(t=>t.isHabit
+    ? (t.habitDays.includes(wd)&&ds>=(t.from||'0000')&&(!t.until||ds<=t.until)&&!S.skipHabit[`${ds}#${t.id}`])
+    : t.date===ds
+  ).sort((a,b)=>(a.startTime||'99:99').localeCompare(b.startTime||'99:99')||(a.seq||0)-(b.seq||0));
+}
+function dayInfo(ds){
+  const ts=tasksForDay(ds),rec=S.done[ds]||{};let done=0,pending=0;
+  ts.forEach(t=>{const r=rec[t.id];if(r){done++;if(!r.ok)pending++}});
+  return {total:ts.length,done,pending};
+}
+function dayComplete(ds){const i=dayInfo(ds);if(!i.total)return null;return i.done===i.total}
+function dayTaskStatus(t,ds){
+  const r=S.done[ds]&&S.done[ds][t.id];
+  if(r)return r.ok?'ok':'pend';
+  const td=todayStr();
+  if(ds<td)return 'overdue';
+  if(ds===td)return 'today';
+  return 'future';
+}
+function weekPlanStats(wp){
+  const ts=S.dayTasks.filter(t=>!t.isHabit&&t.weekPlanId===wp.id).sort((a,b)=>a.date.localeCompare(b.date)||(a.startTime||'').localeCompare(b.startTime||'')||(a.seq||0)-(b.seq||0));
+  let ok=0,pend=0,overdue=0,todo=0;
+  const items=ts.map(t=>{const st=dayTaskStatus(t,t.date);if(st==='ok')ok++;else if(st==='pend')pend++;else if(st==='overdue')overdue++;else todo++;return {task:t,ds:t.date,status:st}});
+  return {total:items.length,ok,pend,overdue,todo,done:ok+pend,items};
+}
+function monthPlanStats(mp){
+  const weeks=S.weekPlans.filter(w=>w.monthPlanId===mp.id).sort((a,b)=>a.weekKey.localeCompare(b.weekKey)||(a.weekSeq||0)-(b.weekSeq||0));
+  let ok=0,pend=0,overdue=0,todo=0,total=0,detailedWeeks=0;
+  const wList=weeks.map(wp=>{
+    const st=weekPlanStats(wp);
+    if(wp.dailyGenerated||st.total>0)detailedWeeks++;
+    total+=st.total;ok+=st.ok;pend+=st.pend;overdue+=st.overdue;todo+=st.todo;
+    return {wp,st};
+  });
+  const direct=S.dayTasks.filter(t=>!t.isHabit&&t.monthPlanId===mp.id&&!t.weekPlanId);
+  direct.forEach(t=>{total++;const st=dayTaskStatus(t,t.date);if(st==='ok')ok++;else if(st==='pend')pend++;else if(st==='overdue')overdue++;else todo++});
+  return {weekCount:weeks.length,detailedWeeks,total,ok,pend,overdue,todo,done:ok+pend,weeks:wList};
+}
+function isWeekPlanDone(wp){const st=weekPlanStats(wp);return st.total>0?(st.ok===st.total||!!wp.manualDone):!!wp.manualDone}
+function isMonthPlanDone(mp){
+  const st=monthPlanStats(mp);
+  if(st.total>0)return st.ok===st.total&&st.detailedWeeks===st.weekCount||!!mp.manualDone;
+  if(st.weekCount>0)return st.weeks.every(w=>isWeekPlanDone(w.wp))||!!mp.manualDone;
+  return !!mp.manualDone;
+}
+function allOverdueItems(){
+  const td=todayStr(),tdDate=parse(td),res=[];
+  S.dayTasks.forEach(t=>{
+    if(!t.isHabit){
+      if(t.date&&t.date<td&&!(S.done[t.date]&&S.done[t.date][t.id])){
+        const wp=t.weekPlanId?S.weekPlans.find(w=>w.id===t.weekPlanId):null;
+        const mp=t.monthPlanId?S.monthPlans.find(m=>m.id===t.monthPlanId):null;
+        res.push({task:t,ds:t.date,wp,mp});
+      }
+    }else{
+      for(let i=1;i<=7;i++){
+        const d=addDays(tdDate,-i),ds=ymd(d);
+        if(ds<(t.from||'0000')||(t.until&&ds>t.until))continue;
+        if(!t.habitDays.includes(d.getDay())||S.deferred[`${ds}#${t.id}`]||S.skipHabit[`${ds}#${t.id}`])continue;
+        if(!(S.done[ds]&&S.done[ds][t.id]))res.push({task:t,ds,wp:null,mp:null});
+      }
+    }
+  });
+  return res.sort((a,b)=>b.ds.localeCompare(a.ds));
+}
+function streaks(){
+  const keys=Object.keys(S.done).sort();if(!keys.length)return {streak:0,best:0};
+  let d=parse(keys[0]);const end=todayStr();let run=0,best=0,guard=0;
+  while(ymd(d)<=end&&guard++<1500){
+    const ds=ymd(d),c=dayComplete(ds);
+    if(c===true){run++;best=Math.max(best,run)}else if(c===false&&ds!==end)run=0;
+    d=addDays(d,1);
+  }
+  return {streak:run,best};
+}
+function stats(){
+  let earned=0,count=0,wg=0,mg=0;
+  for(const d in S.done)for(const id in S.done[d]){const r=S.done[d][id];if(r.ok){earned+=r.s;count++}}
+  S.weekPlans.forEach(w=>{if(isWeekPlanDone(w)){earned+=(w.bonusStars??WEEK_BONUS);wg++}});
+  S.monthPlans.forEach(m=>{if(isMonthPlanDone(m)){earned+=(m.bonusStars??MONTH_BONUS);mg++}});
+  let bonusPos=0,bonusAll=0;S.bonus.forEach(b=>{bonusAll+=b.stars;if(b.stars>0)bonusPos+=b.stars});
+  const spent=S.redeems.reduce((a,r)=>a+r.cost,0);
+  return Object.assign({earned:earned+bonusPos,balance:earned+bonusAll-spent,count,wg,mg,rd:S.redeems.length},streaks());
+}
+function pendingCount(){let c=0;for(const d in S.done)for(const id in S.done[d])if(!S.done[d][id].ok)c++;return c}
+function levelOf(e){let i=0;LEVELS.forEach((l,j)=>{if(e>=l[0])i=j});return i}
+function greet(){const h=new Date().getHours();return h<11?'早上好':h<14?'中午好':h<18?'下午好':'晚上好'}
+function habitText(t){
+  const d=[...t.habitDays].sort().join('');
+  if(d==='12345')return '工作日';if(d==='0123456')return '每天';if(d==='06')return '周末';
+  return '每'+WD_ORDER.filter(w=>t.habitDays.includes(w)).map(w=>WD[w]).join('、');
+}
+
+/* ================== 渲染主控 ================== */
+function render(){
+  const st=stats(),li=levelOf(st.earned),L=LEVELS[li],pendC=pendingCount();
+  let headTitle='';
+  if(view==='day'){const d=parse(cur);headTitle=`<span class="yr">${d.getFullYear()}</span>年${d.getMonth()+1}月${d.getDate()}日 <span class="chev">›</span>`}
+  else if(view==='week'){const wEnd=addDays(wkCur,6);headTitle=`<span class="yr">${wkCur.getFullYear()}</span>年${wkCur.getMonth()+1}月 · 周计划`}
+  else if(view==='month'){headTitle=`<span class="yr">${monCur.getFullYear()}</span>年${monCur.getMonth()+1}月 · 月计划`}
+  else if(view==='reward'){headTitle=`🎁 星星激励商店`}
+  else{headTitle=`🔧 家长控制台`}
+
+  $('#bigTitle').innerHTML=headTitle;
+  $('#bigTitle').dataset.a=view==='day'?'goToday':'';
+  $('#whoSub').innerHTML=`<span>${S.avatar} ${greet()}，${esc(S.name)}</span><span>· ${L[2]} Lv.${li+1} ${L[1]}</span><span>· 🔥 连续 ${st.streak} 天</span>`;
+  $('#balance').textContent=`⭐ ${st.balance}`;
+  const pb=$('#parentBtn');
+  pb.classList.toggle('on',parent||view==='parent');
+  pb.innerHTML=(parent?'🔓 家长':'🔒 家长')+(pendC?`<span class="badge-dot">${pendC}</span>`:'');
+
+  $('#stripHost').innerHTML=view==='day'?renderWeekStrip():'';
+  const tabs=[['day','📅','日计划'],['week','🗓️','周计划'],['month','🌙','月计划'],['reward','🎁','奖励']];
+  $('#tabs').innerHTML=tabs.map(t=>`<button class="${view===t[0]?'on':''}" data-a="tab" data-v="${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join('');
+
+  if(view==='parent'&&!parent)view='day';
+  $('#view').innerHTML={day:vDay,week:vWeek,month:vMonth,reward:vReward,parent:vParent}[view](st);
+  renderedDay=todayStr();
+}
+
+function renderWeekStrip(){
+  const m=mondayOf(parse(cur)),td=todayStr(),days=[...Array(7)].map((_,i)=>addDays(m,i));
+  return `<div class="weekstrip">
+    <button class="strip-arrow" data-a="stripWeek" data-n="-1">‹</button>
+    <div class="strip-days">${days.map(d=>{
+      const ds=ymd(d),ts=tasksForDay(ds).slice(0,5);
+      const dots=ts.map(t=>{const st=dayTaskStatus(t,ds);const col=st==='ok'?'var(--ok)':st==='pend'?'var(--pend)':st==='overdue'?'var(--red)':(t.color||SUBJ[t.subject]||'var(--p)');return `<i style="background:${col}"></i>`}).join('');
+      return `<div class="sday ${ds===td?'istoday':''} ${ds===cur?'sel':''}" data-a="pickDay" data-date="${ds}">
+        <span class="swd">${WD[d.getDay()].slice(1)}</span>
+        <span class="snum">${d.getDate()}</span>
+        <span class="sdots">${dots}</span>
+      </div>`;
+    }).join('')}</div>
+    <button class="strip-arrow" data-a="stripWeek" data-n="1">›</button>
+  </div>`;
+}
+
+function stepperHtml(active){
+  const steps=[['month','① 月定大项'],['week','② 周细化拆天'],['day','③ 日时间轴']];
+  return `<div class="stepper">${steps.map((s,i)=>`${i?'<span>→</span>':''}<span class="st-step ${active===s[0]?'on':''}" data-a="tab" data-v="${s[0]}">${s[1]}</span>`).join('')}</div>`;
+}
+
+/* ================== 1. 日计划（作业日日清表 + Structured 时间轴） ================== */
+function renderDaySheet(ds,ts,shown){
+  const d=parse(ds),log=getDailyLog(ds),sum=dayMetricsSummary(ds);
+  const byBucket={语文:[],数学:[],英语:[],其它:[]};
+  shown.forEach(t=>byBucket[subjectBucket(t.subject)].push(t));
+
+  const rowsHtml=DQ_BUCKETS.map(b=>{
+    const list=byBucket[b.key],isOpen=openQaBucket===b.key;
+    const span=Math.max(1,list.length+(isOpen?1:0));
+    const addSubj=b.key==='其它'?'其他':b.key;
+    const subjCell=`<td class="dq-subj" rowspan="${span}"><div class="dq-subj-box"><span class="dq-subj-pill" style="background:${b.color}">${b.label}</span><button class="dq-subj-add ${isOpen?'on':''}" data-a="toggleQa" data-bkey="${b.key}" title="添加${b.label}任务">＋</button></div></td>`;
+    const itemRows=list.map((t,idx)=>{
+      const st=dayTaskStatus(t,ds),m=getMeta(ds,t);
+      const numLbl=CIRCLED[idx]||`${idx+1}.`;
+      const wp=t.weekPlanId&&S.weekPlans.find(w=>w.id===t.weekPlanId);
+      const mp=t.monthPlanId&&S.monthPlans.find(x=>x.id===t.monthPlanId);
+      const running=S.timer&&S.timer.ds===ds&&S.timer.taskId===t.id;
+      const subs=t.subtasks||[],sRec=(S.subDone[ds]&&S.subDone[ds][t.id])||{};
+      const subDoneCnt=subs.filter(x=>sRec[x.id]).length,isExp=expandedSubs.has(`${ds}#${t.id}`);
+      const aVal=parseInt(m.act)||0,eVal=parseInt(m.est)||0;
+      const actCls=aVal>0&&eVal>0?(aVal<=eVal?'fast':'slow'):'';
+      return `<tr>
+        ${idx===0?subjCell:''}
+        <td class="dq-todo">
+          <div class="dq-todo-row">
+            <div style="min-width:0;flex:1">
+              <div class="dq-todo-txt ${st==='ok'?'is-done':''}">${numLbl} ${esc(t.title)}</div>
+              <div class="tl-tags" style="margin-top:3px">
+                ${mp||wp?`<span class="tag plan" data-a="tab" data-v="week">${mp?`🌙 ${esc(mp.title)}`:`🗓️ 第${wp.weekSeq}周`}</span>`:''}
+                ${st==='pend'?'<span class="tag wait">等爸妈检查</span>':''}
+                ${st==='overdue'?'<span class="tag miss">逾期</span>':''}
+                <button class="timer-pill ${running?'run':''}" data-a="toggleTimer" data-date="${ds}" data-id="${t.id}">${running?`⏹ <span class="timer-live">${fmtClock((Date.now()-S.timer.startedAt)/1000)}</span>`:'▶ 计时'}</button>
+                ${subs.length?`<span class="sub-pill" data-a="toggleSubExp" data-date="${ds}" data-id="${t.id}">☑ ${subDoneCnt}/${subs.length} ${isExp?'▾':'›'}</span>`:''}
+                <span class="tstars" style="font-size:12px">+${t.stars}⭐</span>
+                <button class="dq-act-btn" data-a="editDayTask" data-id="${t.id}" title="编辑">✎</button>
+                <button class="dq-act-btn del" data-a="delDayItem" data-date="${ds}" data-id="${t.id}" title="删除">🗑️</button>
+              </div>
+              ${subs.length&&isExp?`<div class="sub-list">${subs.map(sb=>`<div class="sub-item ${sRec[sb.id]?'sdone':''}" data-a="toggleSub" data-date="${ds}" data-id="${t.id}" data-sid="${sb.id}"><span class="sub-box">${sRec[sb.id]?'✓':''}</span><span>${esc(sb.text)}</span></div>`).join('')}</div>`:''}
+            </div>
+          </div>
+        </td>
+        <td class="dq-cell-c"><button class="dq-chk ${st==='ok'?'ok':st==='pend'?'pend':''}" data-a="toggleTask" data-date="${ds}" data-id="${t.id}">${st==='ok'?'✓':st==='pend'?'⏳':''}</button></td>
+        <td class="dq-cell-c"><button class="dq-fail ${m.fail?'on':''}" data-a="toggleFail" data-date="${ds}" data-id="${t.id}">✗</button></td>
+        <td class="dq-cell-t"><input class="dq-start" type="time" value="${esc(m.startTime)}" oninput="setMeta('${ds}','${t.id}',{startTime:this.value})"></td>
+        <td class="dq-cell-n"><input class="dq-num" type="number" inputmode="numeric" min="0" value="${esc(m.est)}" placeholder="0" oninput="setMeta('${ds}','${t.id}',{est:this.value===''?0:parseInt(this.value)||0},this)"></td>
+        <td class="dq-cell-n"><input class="dq-num ${actCls}" data-act="1" type="number" inputmode="numeric" min="0" value="${esc(m.act)}" placeholder="—" oninput="setMeta('${ds}','${t.id}',{act:this.value===''?null:parseInt(this.value)||0},this)"></td>
+        <td class="dq-cell-n"><input class="dq-num dq-err" type="number" inputmode="numeric" min="0" value="${esc(m.wrong)}" placeholder="—" oninput="setMeta('${ds}','${t.id}',{wrong:this.value===''?null:parseInt(this.value)||0},this)"></td>
+        <td class="dq-cell-rem"><input class="dq-rem" value="${esc(m.remark)}" placeholder="备注…" oninput="setMeta('${ds}','${t.id}',{remark:this.value})"></td>
+      </tr>`;
+    }).join('');
+    const addRow=isOpen?`<tr class="dq-add-row">${list.length===0?subjCell:''}
+      <td colspan="8"><div class="dq-qa">
+        <input class="dq-qa-inp" id="qa_${b.key}" placeholder="输入${b.label}任务，回车添加…" onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddFromRow('${ds}','${addSubj}','${b.key}')}">
+        <input class="dq-qa-min" id="qae_${b.key}" type="number" inputmode="numeric" min="1" value="15" title="预估分钟">
+        <button class="dq-qa-btn" data-a="quickAdd" data-date="${ds}" data-subj="${addSubj}" data-bkey="${b.key}">添加</button>
+        <button class="dq-add-btn" data-a="addDayTaskSubj" data-date="${ds}" data-subj="${addSubj}">详细</button>
+        <button class="dq-add-btn" data-a="closeQa" title="收起">✕</button>
+      </div></td></tr>`
+      :(list.length===0?`<tr>${subjCell}<td class="dq-todo sub">—</td><td class="dq-cell-c"></td><td class="dq-cell-c"></td><td class="dq-cell-t"></td><td class="dq-cell-n"></td><td class="dq-cell-n"></td><td class="dq-cell-n"></td><td class="dq-cell-rem"></td></tr>`:'');
+    return itemRows+addRow;
+  }).join('');
+
+  const starRow=(k,lbl)=>`<span><b>${lbl}</b> <span class="dq-stars">${[1,2,3,4,5].map(n=>`<button class="dq-star ${log.selfRate[k]>=n?'on':''}" data-a="rateDay" data-date="${ds}" data-k="${k}" data-v="${n}">★</button>`).join('')}</span></span>`;
+
+  return `<div class="dq-sheet">
+    <div class="dq-head">
+      <div style="width:90px"></div>
+      <div class="dq-title">作业日日清</div>
+      <div class="dq-weather">${[['sun','☀️'],['cloud','⛅'],['rain','🌧️']].map(w=>`<button class="dq-wbtn ${log.weather===w[0]?'on':''}" data-a="setWeather" data-date="${ds}" data-v="${w[0]}">${w[1]}</button>`).join('')}</div>
+    </div>
+    <div class="dq-meta-row">
+      <span><b>日期：</b>${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 ${WD[d.getDay()]}</span>
+      <span><b>孩子确认签名：</b><button class="dq-sign ${log.signed?'on':''}" data-a="toggleSign" data-date="${ds}">${log.signed?`${esc(S.name)} ✓`:'点击签名'}</button></span>
+      <span>⏱ 预估 <b id="sheetEstSum">${sum.estTotal}</b>' · 实际 <b id="sheetActSum">${sum.actTotal}</b>'</span>
+    </div>
+    <div class="dq-wrap">
+      <table class="dq-table">
+        <thead>
+          <tr>
+            <th rowspan="2">学科</th>
+            <th rowspan="2">☑ 每日计划 / To do list</th>
+            <th colspan="2">完成情况</th>
+            <th colspan="3">完成用时(min)</th>
+            <th rowspan="2">错题<br>数量</th>
+            <th rowspan="2">备注</th>
+          </tr>
+          <tr><th>✓</th><th>✗</th><th>🕒开始</th><th>🕒预估</th><th>🕒实际</th></tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>
+    <div class="dq-footer">
+      <div class="dq-frow">
+        <span>🌅 起床 <input class="dq-time-inp" type="time" value="${esc(log.wakeTime)}" oninput="setDailyLog('${ds}',{wakeTime:this.value})"></span>
+        <span>🌙 睡觉 <input class="dq-time-inp" type="time" value="${esc(log.sleepTime)}" oninput="setDailyLog('${ds}',{sleepTime:this.value})"></span>
+        <span style="margin-left:auto"><b>错题合计</b><small class="sub">（建议当日清）</small>：<b id="sheetWrongSum" style="color:var(--red);font-size:15px">${sum.wrongTotal}</b> 题
+          <button class="dq-sign ${log.wrongCleared?'on':''}" style="margin-left:6px" data-a="toggleWrongCleared" data-date="${ds}">${log.wrongCleared?'✓ 已订正':'待订正'}</button></span>
+      </div>
+      <div class="dq-frow"><span class="dq-flbl">补充备忘</span><input class="dq-line-inp" value="${esc(log.memo)}" oninput="setDailyLog('${ds}',{memo:this.value})" placeholder="例如：打扫卫生值日带抹布、明天带三角尺…"></div>
+      <div class="dq-frow" style="justify-content:space-between"><span class="dq-flbl">自我评价</span>${starRow('eff','效率')}${starRow('acc','正确')}${starRow('write','书写')}</div>
+      <div class="dq-frow"><span class="dq-flbl">家长评语</span><input class="dq-line-inp" value="${esc(log.parentNote)}" oninput="setDailyLog('${ds}',{parentNote:this.value})" placeholder="写一句鼓励，如：书写规范，任务全清，继续保持！"></div>
+      <div class="dq-frow"><span class="dq-flbl">家校沟通</span><input class="dq-line-inp" value="${esc(log.schoolNote)}" oninput="setDailyLog('${ds}',{schoolNote:this.value})" placeholder="记录老师反馈或需要沟通的小事"></div>
+    </div>
+    <div class="dq-encourage">每天进步一点点，未来会感谢现在的自己！</div>
+  </div>`;
+}
+
+function renderDayTimeline(ds,ts,shown){
+  const td=todayStr(),nextId=(ds===td&&ts.find(t=>!((S.done[ds]||{})[t.id]))?.id)||'';
+  const addBtn=`<div style="text-align:center;margin-top:6px"><button class="dq-subj-add add-day-btn" style="margin:0 auto;width:30px;height:30px;font-size:18px" data-a="addDayTaskSubj" data-date="${ds}" data-subj="其他" title="添加任务">＋</button></div>`;
+  if(!shown.length)return `<div class="empty">${ts.length?'当前筛选下没有任务':'🌙 这一天还没有安排任务'}</div>${addBtn}`;
+  return `<div class="timeline">`+shown.map((t,i)=>{
+    const st=dayTaskStatus(t,ds),isNext=t.id===nextId,m=getMeta(ds,t),stTime=m.startTime||t.startTime||'',endT=stTime?fromMin(toMin(stTime)+(t.duration||20)):'';
+    const wp=t.weekPlanId&&S.weekPlans.find(w=>w.id===t.weekPlanId);
+    const mp=t.monthPlanId&&S.monthPlans.find(m=>m.id===t.monthPlanId);
+    const subs=t.subtasks||[],sRec=(S.subDone[ds]&&S.subDone[ds][t.id])||{};
+    const subDoneCnt=subs.filter(x=>sRec[x.id]).length,isExp=expandedSubs.has(`${ds}#${t.id}`);
+    const c=t.color||SUBJ[t.subject]||'#9A949A',running=S.timer&&S.timer.ds===ds&&S.timer.taskId===t.id;
+    let gapHtml='';
+    if(i>0){
+      const prev=shown[i-1],prevSt=getMeta(ds,prev).startTime||prev.startTime||'';
+      if(prevSt&&stTime){
+        const prevEnd=toMin(prevSt)+(prev.duration||20),curStart=toMin(stTime),gap=curStart-prevEnd;
+        if(gap>=15){
+          const hrs=Math.floor(gap/60),mins=gap%60,gTxt=(hrs?`${hrs}小时`:'')+(mins?`${mins}分钟`:'');
+          gapHtml=`<div class="tl-gap"><div class="tl-time"></div><div class="tl-axis"><div class="tl-line"></div></div><div class="tl-gap-txt"><span>⏱ 空闲 ${gTxt}</span><button class="gap-add" data-a="addDayTaskAt" data-date="${ds}" data-time="${fromMin(prevEnd+5)}">⊕ 安排任务</button></div></div>`;
+        }
+      }
+    }
+    return gapHtml+`<div class="tl-row ${st} ${isNext?'next':''}">
+      <div class="tl-time">${esc(stTime||'待开始')}</div>
+      <div class="tl-axis"><div class="tl-line"></div><div class="tl-node" style="${st==='todo'&&!isNext?`background:${c}22`:''}">${t.icon||'📝'}</div></div>
+      <div class="tl-body">
+        <div class="tl-content" data-a="toggleTask" data-date="${ds}" data-id="${t.id}">
+          <div class="tl-meta">${stTime?`<span>${esc(stTime)}–${endT}${t.isHabit?' 🔁':''}</span><span>· `: `<span>${t.isHabit?'🔁 ':''}`}🕒预估${m.est}'${m.act!==''?` / 实际${m.act}'`:''}</span>${parseInt(m.wrong)>0?`<span style="color:var(--red);font-weight:700">· 错题${m.wrong}</span>`:''}</div>
+          <div class="tl-title">${esc(t.title)}</div>
+          <div class="tl-tags">
+            <span class="tag" style="background:${c}">${t.subject}</span>
+            ${st==='pend'?'<span class="tag wait">等爸妈检查</span>':''}
+            ${st==='overdue'?'<span class="tag miss">逾期未完成</span>':''}
+            ${mp||wp?`<span class="tag plan" data-a="tab" data-v="week">${mp?`🌙 ${esc(mp.title)} → `:''}🗓️ 第${wp?wp.weekSeq:1}周</span>`:''}
+            <button class="timer-pill ${running?'run':''}" data-a="toggleTimer" data-date="${ds}" data-id="${t.id}">${running?`⏹ <span class="timer-live">${fmtClock((Date.now()-S.timer.startedAt)/1000)}</span>`:'▶ 计时'}</button>
+            ${subs.length?`<span class="sub-pill" data-a="toggleSubExp" data-date="${ds}" data-id="${t.id}">☑ ${subDoneCnt}/${subs.length} ${isExp?'▾':'›'}</span>`:''}
+            ${t.note?`<span class="sub">${esc(t.note)}</span>`:''}
+          </div>
+          ${subs.length&&isExp?`<div class="sub-list">${subs.map(sb=>`<div class="sub-item ${sRec[sb.id]?'sdone':''}" data-a="toggleSub" data-date="${ds}" data-id="${t.id}" data-sid="${sb.id}"><span class="sub-box">${sRec[sb.id]?'✓':''}</span><span>${esc(sb.text)}</span></div>`).join('')}</div>`:''}
+        </div>
+        <div class="tl-right">
+          <span class="tstars">+${t.stars}⭐</span>
+          <button class="dq-act-btn" data-a="editDayTask" data-id="${t.id}" title="编辑">✎</button>
+          <button class="dq-act-btn del" data-a="delDayItem" data-date="${ds}" data-id="${t.id}" title="删除">🗑️</button>
+          <div class="ring-chk" data-a="toggleTask" data-date="${ds}" data-id="${t.id}">${st==='ok'?'✓':st==='pend'?'⏳':''}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('')+`</div>${addBtn}`;
+}
+
+function vDay(){
+  const ds=cur,td=todayStr(),ts=tasksForDay(ds),info=dayInfo(ds),future=ds>td;
+  const shown=ts.filter(t=>{const st=dayTaskStatus(t,ds);if(dayFilter==='todo')return st!=='ok'&&st!=='pend';if(dayFilter==='done')return st==='ok'||st==='pend';return true});
+  const starsAll=ts.reduce((a,t)=>a+t.stars,0);
+  const ovCount=ds===td?allOverdueItems().length:0;
+
+  return `
+  ${ovCount?`<div class="alert-strip"><span>⚠️ 前几天还有 ${ovCount} 项逾期未完成</span><div class="row"><button class="mini" data-a="tab" data-v="month">去查看</button><button class="mini warn" data-a="deferAll">全部顺延到今天</button></div></div>`:''}
+  <div class="dq-bar">
+    <div class="seg" style="margin:0;flex:1;max-width:300px">
+      <button class="${dayMode==='sheet'?'on':''}" data-a="dayMode" data-v="sheet">📋 作业日日清表</button>
+      <button class="${dayMode==='timeline'?'on':''}" data-a="dayMode" data-v="timeline">⏱ 时间轴</button>
+    </div>
+    <div class="chips" style="align-items:center">
+      ${[['all','全部'],['todo','未完成'],['done','已完成']].map(f=>`<button class="chip ${dayFilter===f[0]?'on':''}" data-a="dayFilter" data-v="${f[0]}">${f[1]}</button>`).join('')}
+      ${dayMode==='sheet'?`<button class="mini" data-a="printSheet">🖨️ 打印</button>`:''}
+    </div>
+  </div>
+  <div class="day-summary">
+    <div><b>${ds===td?'今日进度':md(parse(ds))+' '+WD[parse(ds).getDay()]} · 已完成 ${info.done}/${info.total}</b>
+      <div class="sub">${future?'提前看看后面的安排 👀':info.total?`全部完成可得 ${starsAll}⭐`:'今天没有任务'} ${ds===td?'':`· <button class="link" data-a="goToday">回到今天</button>`}</div>
+    </div>
+  </div>
+  ${dayMode==='sheet'?renderDaySheet(ds,ts,shown):renderDayTimeline(ds,ts,shown)}`;
+}
+
+/* ================== 2. 周计划（分科周计划表 + 每日安排） ================== */
+function renderWeekTable(wk,wPlansAll){
+  const listAll=wPlansAll.filter(w=>{
+    const need=!w.dailyGenerated&&weekPlanStats(w).total===0;
+    return weekStateFilter==='need'?need:true;
+  });
+  const byBucket={语文:[],数学:[],英语:[],其它:[]};
+  listAll.forEach(w=>byBucket[subjectBucket(w.subject)].push(w));
+
+  const rowsHtml=DQ_BUCKETS.map(b=>{
+    const list=byBucket[b.key],span=Math.max(1,list.length);
+    const addSubj=b.key==='其它'?'阅读':b.key;
+    const subjCell=`<td class="dq-subj" rowspan="${span}"><div class="dq-subj-box"><span class="dq-subj-pill" style="background:${b.color}">${b.label}</span><button class="dq-subj-add" data-a="newWeekPlanSubj" data-wk="${wk}" data-subj="${addSubj}" title="添加${b.label}周计划">＋</button></div></td>`;
+    if(!list.length){
+      return `<tr>${subjCell}<td class="dq-todo sub">—</td><td style="text-align:center;color:var(--sub)">—</td><td style="text-align:center"></td></tr>`;
+    }
+    return list.map((wp,idx)=>{
+      const st=weekPlanStats(wp),done=isWeekPlanDone(wp);
+      const mp=wp.monthPlanId&&S.monthPlans.find(m=>m.id===wp.monthPlanId);
+      const needDetail=!wp.dailyGenerated&&st.total===0;
+      const chipsHtml=!needDetail?`<div class="pchips" style="margin-top:6px;padding-top:6px">${st.items.map(it=>{
+        const ic=it.status==='ok'?'✅':it.status==='pend'?'⏳':it.status==='overdue'?'🔴':'⬜';
+        return `<button class="pchip ${it.status}" data-a="openDay" data-date="${it.ds}">${ic} ${mdShort(it.ds)} ${esc(it.task.title)}</button>`;
+      }).join('')}</div>`:'';
+      const stateHtml=needDetail?`<span class="wk-badge" style="background:var(--p-tint);color:var(--p-deep)">待细化</span>`
+        :`<div style="min-width:74px;text-align:center">
+            <div class="wk-badge ${done?'ok':st.overdue?'over':''}" style="display:inline-block">${done?'✓ 已达成':st.overdue?`🔴 逾期${st.overdue}`:`✅ ${st.ok}/${st.total}`}</div>
+            <div class="sbar" style="height:6px;margin-top:5px"><div class="s-ok" style="width:${st.ok/(st.total||1)*100}%"></div><div class="s-pend" style="width:${st.pend/(st.total||1)*100}%"></div><div class="s-over" style="width:${st.overdue/(st.total||1)*100}%"></div><div class="s-todo" style="width:${st.todo/(st.total||1)*100}%"></div></div>
+            ${st.overdue?`<button class="link" style="font-size:11px;padding:2px 0" data-a="deferWeekPlan" data-id="${wp.id}">顺延到今天</button>`:''}
+          </div>`;
+      const actHtml=needDetail?`<div class="row" style="gap:4px;justify-content:center;flex-wrap:nowrap">
+          <button class="btn sm" style="padding:5px 10px;font-size:12px" data-a="editWeekPlan" data-id="${wp.id}">去细化 ›</button>
+          <button class="dq-act-btn del" data-a="delWeekPlanRow" data-id="${wp.id}" title="删除">🗑️</button>
+        </div>`
+        :`<div class="row" style="gap:4px;justify-content:center;flex-wrap:nowrap">
+          <button class="dq-act-btn" data-a="editWeekPlan" data-id="${wp.id}" title="修改或重排">✎</button>
+          <button class="dq-act-btn del" data-a="delWeekPlanRow" data-id="${wp.id}" title="删除">🗑️</button>
+        </div>`;
+      return `<tr>
+        ${idx===0?subjCell:''}
+        <td class="dq-todo">
+          <div class="dq-todo-txt ${done?'is-done':''}">${wp.icon||'🗓️'} ${esc(wp.title)}</div>
+          <div class="tl-tags" style="margin-top:3px">
+            ${mp?`<span class="tag plan">🌙 ${esc(mp.title)}</span>`:''}
+            ${wp.subject&&subjectBucket(wp.subject)==='其它'&&wp.subject!=='其他'?`<span class="tag" style="background:${wp.color||SUBJ.其他}">${wp.subject}</span>`:''}
+            ${!needDetail?`<span class="sub">预估 ${wp.duration}分 · +${wp.starsPerDay}⭐/天</span>`:''}
+          </div>
+          ${chipsHtml}
+        </td>
+        <td style="width:94px;text-align:center">${stateHtml}</td>
+        <td style="width:86px;text-align:center">${actHtml}</td>
+      </tr>`;
+    }).join('');
+  }).join('');
+
+  return `<div class="dq-sheet" style="padding:12px">
+    <div class="dq-wrap">
+      <table class="dq-table" style="min-width:520px">
+        <thead><tr><th>学科</th><th>本周计划与每日拆解</th><th>状态 / 进度</th><th>操作</th></tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+function vWeek(){
+  const m=wkCur,wk=ymd(m),days=[...Array(7)].map((_,i)=>addDays(m,i)),curWk=weekKey(new Date()),td=todayStr();
+  const wPlansAll=S.weekPlans.filter(w=>w.weekKey===wk).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+  const needCnt=wPlansAll.filter(w=>!w.dailyGenerated&&weekPlanStats(w).total===0).length;
+  let tot=0,ok=0,pend=0,overdue=0,todo=0,stars=0;
+  days.forEach(d=>{const ds=ymd(d),ts=tasksForDay(ds),rec=S.done[ds]||{};
+    ts.forEach(t=>{tot++;const st=dayTaskStatus(t,ds);if(st==='ok'){ok++;stars+=rec[t.id].s}else if(st==='pend')pend++;else if(st==='overdue')overdue++;else todo++});
+  });
+
+  const gridHtml=`<div class="weekgrid">${days.map(d=>{const ds=ymd(d),ts=tasksForDay(ds),i=dayInfo(ds),all=i.total&&i.done===i.total;
+    return `<div class="wday ${ds===td?'istoday':''} ${all?'alldone':''}" data-a="openDay" data-date="${ds}">
+      <div class="wdh"><span>${WD[d.getDay()]}</span><b>${d.getDate()}</b></div>
+      ${ts.map(t=>{const st=dayTaskStatus(t,ds),cls=st==='ok'?'ok':st==='pend'?'pend':st==='overdue'?'miss':'';
+        const ic=st==='ok'?'✅':st==='pend'?'⏳':st==='overdue'?'🔴':t.icon;
+        return `<div class="wt ${cls}"><span>${ic}</span><span class="wtt">${esc(t.startTime||'')} ${esc(t.title)}</span></div>`}).join('')||'<div class="sub" style="text-align:center;margin-top:20px">休息</div>'}
+      <div class="wdf">${i.total?`✅${i.done}/${i.total}`:''}</div></div>`}).join('')}</div>`;
+
+  return `
+  <div class="pnav">
+    <button class="nav-btn" data-a="week" data-n="-1">‹</button>
+    <div style="text-align:center"><b style="font-size:19px">${wk===curWk?'本周':wk<curWk?'过去的一周':'未来的一周'}（${mdShort(wk)} ~ ${mdShort(ymd(days[6]))}）</b>
+      ${wk===curWk?'':`<div><button class="link" data-a="goThisWeek">回到本周</button></div>`}</div>
+    <button class="nav-btn" data-a="week" data-n="1">›</button>
+  </div>
+  <div class="day-summary">
+    <div style="flex:1;min-width:200px">
+      <div class="row" style="justify-content:space-between"><b>本周总进度：${ok}/${tot} 项${needCnt?` · <span style="color:var(--p-deep)">${needCnt} 项待细化</span>`:''}</b><span class="tstars">已得 ${stars}⭐</span></div>
+      ${sbar({total:tot,ok,pend,overdue,todo})}
+    </div>
+  </div>
+  <div class="dq-bar">
+    <div class="seg" style="margin:0;flex:1;max-width:280px">
+      <button class="${weekMode==='table'?'on':''}" data-a="weekMode" data-v="table">📋 分科周计划表</button>
+      <button class="${weekMode==='grid'?'on':''}" data-a="weekMode" data-v="grid">📆 每日安排</button>
+    </div>
+    <div class="chips" style="align-items:center">
+      ${weekMode==='table'?[['all','全部'],['need',`待细化${needCnt?`(${needCnt})`:''}`]].map(f=>`<button class="chip ${weekStateFilter===f[0]?'on':''}" data-a="weekState" data-v="${f[0]}">${f[1]}</button>`).join(''):''}
+      <button class="dq-subj-add" style="width:28px;height:28px;font-size:16px" data-a="newWeekPlan" data-wk="${wk}" title="新建周计划">＋</button>
+    </div>
+  </div>
+  ${weekMode==='table'?renderWeekTable(wk,wPlansAll):gridHtml}`;
+}
+
+/* ================== 3. 月计划（分科月大纲表 + 打卡日历） ================== */
+function renderMonthTable(mk,mPlansAll){
+  const mPlans=mPlansAll.filter(mp=>{
+    if(monthFilter==='todo')return !isMonthPlanDone(mp);
+    if(monthFilter==='done')return isMonthPlanDone(mp);
+    return true;
+  });
+  const byBucket={语文:[],数学:[],英语:[],其它:[]};
+  mPlans.forEach(mp=>byBucket[subjectBucket(mp.subject)].push(mp));
+
+  const rowsHtml=DQ_BUCKETS.map(b=>{
+    const list=byBucket[b.key],span=Math.max(1,list.length);
+    const addSubj=b.key==='其它'?'阅读':b.key;
+    const subjCell=`<td class="dq-subj" rowspan="${span}"><div class="dq-subj-box"><span class="dq-subj-pill" style="background:${b.color}">${b.label}</span><button class="dq-subj-add" data-a="newMonthPlanSubj" data-mk="${mk}" data-subj="${addSubj}" title="添加${b.label}月计划">＋</button></div></td>`;
+    if(!list.length){
+      return `<tr>${subjCell}<td class="dq-todo sub">—</td><td style="text-align:center;color:var(--sub)">—</td><td style="text-align:center"></td></tr>`;
+    }
+    return list.map((mp,idx)=>{
+      const st=monthPlanStats(mp),done=isMonthPlanDone(mp);
+      const pct=st.total?Math.round(st.ok/st.total*100):(done?100:0);
+      const weeksHtml=st.weeks.length?`<div class="pchips" style="margin-top:6px;padding-top:6px">${st.weeks.map(({wp,st:wst})=>{
+        const need=!wp.dailyGenerated&&wst.total===0;
+        if(need)return `<button class="pchip" style="background:var(--p-tint);border-color:#F0CECB;color:var(--p-deep)" data-a="editWeekPlan" data-id="${wp.id}">📝 第${wp.weekSeq}周(${mdShort(wp.weekKey)}) 去细化 ›</button>`;
+        const cls=wst.overdue?'overdue':(wst.ok===wst.total&&wst.total>0?'ok':'');
+        const ic=wst.overdue?'🔴':(wst.ok===wst.total&&wst.total>0?'✅':'⬜');
+        return `<button class="pchip ${cls}" data-a="jumpWeek" data-wk="${wp.weekKey}">${ic} 第${wp.weekSeq}周 ${wst.ok}/${wst.total}</button>`;
+      }).join('')}</div>`:'';
+      const stateHtml=`<div style="min-width:74px;text-align:center">
+        <div class="wk-badge ${done?'ok':st.overdue?'over':''}" style="display:inline-block">${done?'✓ 已达成':st.total?`${pct}%`:'待细化'}</div>
+        ${st.total?`<div class="sbar" style="height:6px;margin-top:5px"><div class="s-ok" style="width:${st.ok/st.total*100}%"></div><div class="s-pend" style="width:${st.pend/st.total*100}%"></div><div class="s-over" style="width:${st.overdue/st.total*100}%"></div><div class="s-todo" style="width:${st.todo/st.total*100}%"></div></div>`:''}
+        ${st.overdue?`<div class="sub" style="color:var(--red);font-size:11px;margin-top:2px">逾期 ${st.overdue}</div>`:''}
+      </div>`;
+      return `<tr>
+        ${idx===0?subjCell:''}
+        <td class="dq-todo">
+          <div class="dq-todo-txt ${done?'is-done':''}">${mp.icon||'🌙'} ${esc(mp.title)}</div>
+          <div class="tl-tags" style="margin-top:3px">
+            ${mp.subject&&subjectBucket(mp.subject)==='其它'&&mp.subject!=='其他'?`<span class="tag" style="background:${mp.color||SUBJ.其他}">${mp.subject}</span>`:''}
+            <span class="sub">${mp.totalQty?`${mp.totalQty}${mp.unit} · `:''}拆成 ${st.weekCount} 周（已细化 ${st.detailedWeeks} 周）· 达成 +${mp.bonusStars??MONTH_BONUS}⭐</span>
+          </div>
+          ${weeksHtml}
+        </td>
+        <td style="width:94px;text-align:center">${stateHtml}</td>
+        <td style="width:82px;text-align:center"><div class="row" style="gap:4px;justify-content:center;flex-wrap:nowrap">
+          <button class="dq-act-btn" data-a="editMonthPlan" data-id="${mp.id}" title="编辑或重拆">✎</button>
+          <button class="dq-act-btn del" data-a="delMonthPlanRow" data-id="${mp.id}" title="删除">🗑️</button>
+        </div></td>
+      </tr>`;
+    }).join('');
+  }).join('');
+
+  return `<div class="dq-sheet" style="padding:12px">
+    <div class="dq-wrap">
+      <table class="dq-table" style="min-width:520px">
+        <thead><tr><th>学科</th><th>本月大项与周拆解</th><th>月进度</th><th>操作</th></tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+function vMonth(){
+  const y=monCur.getFullYear(),mo=monCur.getMonth(),mk=monthKey(monCur),td=todayStr();
+  const mPlansAll=S.monthPlans.filter(m=>m.monthKey===mk);
+  const first=new Date(y,mo,1),last=new Date(y,mo+1,0),cells=[];
+  for(let d=mondayOf(first);d<=last||cells.length%7!==0;d=addDays(d,1))cells.push(d);
+
+  let mTot=0,mOk=0,mPend=0,mTodo=0,mOver=0;
+  mPlansAll.forEach(mp=>{const s=monthPlanStats(mp);mTot+=s.total;mOk+=s.ok;mPend+=s.pend;mTodo+=s.todo;mOver+=s.overdue});
+  const ovItems=allOverdueItems();
+
+  const calHtml=`<div class="mgrid">${WD_ORDER.map(w=>`<div class="mhead">${WD[w]}</div>`).join('')}
+  ${cells.map(d=>{const ds=ymd(d),inM=d.getMonth()===mo,i=dayInfo(ds),fut=ds>td;let cls='',txt='';
+    if(i.total){if(i.done===i.total){cls='c-full';txt=i.pending?'🕒':'⭐'}else if(i.done>0){cls='c-part';txt=`${i.done}/${i.total}`}else if(!fut&&ds<td){cls='c-miss';txt=`0/${i.total}`}else{txt=`${i.total}项`}}
+    return `<div class="mcell ${inM?'':'out'} ${cls} ${ds===td?'istoday':''}" data-a="openDay" data-date="${ds}"><b>${d.getDate()}</b><span>${txt}</span></div>`}).join('')}
+  </div>`;
+
+  return `
+  <div class="pnav">
+    <button class="nav-btn" data-a="month" data-n="-1">‹</button>
+    <div style="text-align:center"><b style="font-size:20px">${y}年${mo+1}月</b>
+      ${mk===monthKey(new Date())?'':`<div><button class="link" data-a="goThisMonth">回到本月</button></div>`}</div>
+    <button class="nav-btn" data-a="month" data-n="1">›</button>
+  </div>
+  <div class="day-summary">
+    <div style="flex:1;min-width:200px">
+      <div class="row" style="justify-content:space-between"><b>本月大项 ${mPlansAll.length} 个 · 已完成 ${mOk}/${mTot}</b>${mOver?`<span style="color:var(--red);font-weight:700;font-size:13px">🔴 逾期 ${mOver}</span>`:''}</div>
+      ${sbar({total:mTot,ok:mOk,pend:mPend,overdue:mOver,todo:mTodo})}
+    </div>
+    ${ovItems.length?`<button class="mini warn" data-a="deferAll">顺延逾期到今天</button>`:''}
+  </div>
+  <div class="dq-bar">
+    <div class="seg" style="margin:0;flex:1;max-width:280px">
+      <button class="${monthMode==='table'?'on':''}" data-a="monthMode" data-v="table">📋 分科月大纲表</button>
+      <button class="${monthMode==='cal'?'on':''}" data-a="monthMode" data-v="cal">📆 打卡日历</button>
+    </div>
+    <div class="chips" style="align-items:center">
+      ${monthMode==='table'?[['all','全部'],['todo','未完成'],['done','已完成']].map(f=>`<button class="chip ${monthFilter===f[0]?'on':''}" data-a="monthFilter" data-v="${f[0]}">${f[1]}</button>`).join(''):''}
+      <button class="dq-subj-add" style="width:28px;height:28px;font-size:16px" data-a="newMonthPlan" data-mk="${mk}" title="录入月计划大项">＋</button>
+    </div>
+  </div>
+  ${monthMode==='table'?renderMonthTable(mk,mPlansAll):calHtml}`;
+}
+
+/* ================== 4. 奖励视图 ================== */
+function vReward(st){
+  const li=levelOf(st.earned),L=LEVELS[li],N=LEVELS[li+1];
+  const hist=[...S.bonus.map(b=>({ts:b.ts||0,date:b.date,text:b.note||'奖励',n:b.stars})),...S.redeems.map(r=>({ts:r.ts||0,date:r.date,text:`兑换：${r.icon||''} ${r.title}`,n:-r.cost}))].sort((a,b)=>b.ts-a.ts).slice(0,20);
+  return `
+  <div class="card level"><div class="lvicon">${L[2]}</div><div style="flex:1"><h2>Lv.${li+1} ${L[1]}</h2>
+    <div>累计获得 ${st.earned} ⭐</div>${N?bar((st.earned-L[0])/(N[0]-L[0]))+`<div style="margin-top:6px;font-size:13px">再得 ${N[0]-st.earned}⭐ 升级为「${N[2]} ${N[1]}」！</div>`:'<div>已经是最高等级啦！🎉</div>'}</div></div>
+  <div class="statrow"><div class="stat"><b>⭐ ${st.balance}</b><span>可用星星</span></div><div class="stat"><b>🔥 ${st.streak}</b><span>连续全勤</span></div><div class="stat"><b>🏅 ${st.best}</b><span>最长纪录</span></div><div class="stat"><b>✅ ${st.count}</b><span>完成任务</span></div></div>
+  <div class="sec"><h3>🛍️ 奖励商店</h3>${parent?`<button class="btn sm" data-a="addReward">＋ 新奖励</button>`:''}</div>
+  <div class="shop">${S.rewards.map(r=>`<div class="reward"><div class="ricon">${r.icon}</div><div class="rtitle">${esc(r.title)}</div><div class="rcost">${r.cost} ⭐</div>
+    ${st.balance>=r.cost?`<button class="btn sm" data-a="redeem" data-id="${r.id}">兑换</button>`:`<div class="sub">还差 ${r.cost-st.balance} ⭐</div>`}
+    ${parent?`<button class="mini" data-a="editReward" data-id="${r.id}">✎ 编辑</button>`:''}</div>`).join('')||'<div class="empty">还没有奖励～</div>'}</div>
+  <div class="sec"><h3>🏅 我的徽章（${S.badges.length}/${BADGES.length}）</h3></div>
+  <div class="badges">${BADGES.map(b=>`<div class="badge ${S.badges.includes(b.id)?'':'locked'}"><div class="bi">${b.icon}</div><b>${b.name}</b><small>${b.desc}</small></div>`).join('')}</div>
+  <div class="sec"><h3>📜 奖励与兑换记录</h3></div>
+  <div class="card">${hist.map(h=>`<div class="hrow"><span>${md(parse(h.date))}　${esc(h.text)}</span><span class="${h.n>=0?'plus':'minus'}">${h.n>=0?'+':''}${h.n}⭐</span></div>`).join('')||'<div class="sub">还没有加减星或兑换记录</div>'}</div>`;
+}
+
+/* ================== 5. 家长控制台 ================== */
+function vParent(){
+  const pend=[];
+  Object.keys(S.done).sort().reverse().forEach(ds=>{for(const id in S.done[ds]){const r=S.done[ds][id];if(!r.ok)pend.push({ds,id,r,t:S.dayTasks.find(x=>x.id===id)})}});
+  const ov=allOverdueItems(),habits=S.dayTasks.filter(t=>t.isHabit&&(!t.until||t.until>=todayStr()));
+  return `
+  <div class="card"><div class="sec" style="margin-top:0"><h3>⏳ 待爸妈检查（${pend.length}）</h3>${pend.length?`<button class="btn ok sm" data-a="approveAll">全部通过</button>`:''}</div>
+    <div class="sub" style="margin-bottom:8px">${S.requireApprove?'孩子打勾后，请翻开作业确认真的完成了再点“通过”。':'当前为自动发星模式。'}</div>
+    ${pend.map(p=>{const m=p.t?getMeta(p.ds,p.t):{est:0,act:'',wrong:''};
+      return `<div class="trow"><span style="font-size:26px">${p.t?p.t.icon:'❔'}</span><div style="flex:1"><b>${esc(p.t?p.t.title:'已删除任务')}</b><div class="sub">${md(parse(p.ds))} · +${p.r.s}⭐ · 预估${m.est}'${m.act!==''?` / 实际${m.act}'`:''}${parseInt(m.wrong)>0?` · 错题${m.wrong}题`:''}</div></div><button class="mini" data-a="reject" data-date="${p.ds}" data-id="${p.id}">打回</button><button class="btn ok sm" data-a="approve" data-date="${p.ds}" data-id="${p.id}">通过</button></div>`}).join('')||'<div class="empty" style="padding:12px">没有待检查的任务 👍</div>'}
+  </div>
+  ${ov.length?`<div class="card" style="background:#FFF4F4;border-color:#F6CCCC"><div class="sec" style="margin-top:0"><h3>🔴 逾期未完成（${ov.length}）</h3><button class="btn danger sm" data-a="deferAll">一键全部顺延到今天</button></div>
+    ${ov.slice(0,8).map(it=>`<div class="trow"><span>${it.task.icon}</span><div style="flex:1"><b>${esc(it.task.title)}</b><div class="sub">原定 ${md(parse(it.ds))}</div></div><button class="mini warn" data-a="deferOne" data-id="${it.task.id}" data-date="${it.ds}">顺延到今天</button></div>`).join('')}</div>`:''}
+  <div class="card"><h3>➕➖ 快速奖励 / 扣分</h3>
+    <div class="chips">${QUICK_BONUS.map(q=>`<button class="chip" data-a="bonus" data-n="${q[0]}" data-note="${q[1]}">${q[1]} <small class="${q[0]>0?'plus':'minus'}">${q[0]>0?'+':''}${q[0]}⭐</small></button>`).join('')}</div>
+    <div class="row" style="margin-top:10px"><input id="bn" class="inp" type="number" inputmode="numeric" placeholder="星星数（扣分填负数）" style="width:180px"><input id="bnote" class="inp" placeholder="原因" style="flex:1;min-width:150px"><button class="btn sm" data-a="bonusCustom">确定</button></div>
+  </div>
+  <div class="card"><div class="sec" style="margin-top:0"><h3>🔁 每日固定时间轴习惯</h3><button class="btn sm" data-a="newDayTask" data-habit="1">＋ 新习惯</button></div>
+    ${habits.map(t=>`<div class="trow"><span style="font-size:24px">${t.icon}</span><div style="flex:1"><b>${esc(t.startTime)} ${esc(t.title)}</b><div class="sub">${habitText(t)} · ${t.duration}分钟 · +${t.stars}⭐</div></div><button class="mini" data-a="editDayTask" data-id="${t.id}">编辑</button></div>`).join('')||'<div class="sub">暂无习惯</div>'}
+  </div>
+  <div class="card"><h3>⚙️ 设置与备份</h3>
+    <label>孩子名字</label><div class="row"><input id="setName" class="inp" style="flex:1" value="${esc(S.name)}"><button class="btn sm" data-a="saveName">保存</button></div>
+    <label>头像</label><div class="chips">${AVATARS.map(a=>`<button class="ichip ${S.avatar===a?'on':''}" data-a="setAvatar" data-v="${a}">${a}</button>`).join('')}</div>
+    <label>开关</label><div class="chips"><button class="chip ${S.requireApprove?'on':''}" data-a="toggleSet" data-k="requireApprove">✅ 打勾需家长检查</button><button class="chip ${S.sound?'on':''}" data-a="toggleSet" data-k="sound">🔊 音效</button></div>
+    <label>修改家长密码（4位数字）</label><div class="row"><input id="newPin" class="inp" type="password" maxlength="4" inputmode="numeric" pattern="[0-9]*" style="width:160px" placeholder="新密码"><button class="btn sm" data-a="savePin">修改</button></div>
+    <label>数据备份</label><div class="row"><button class="btn ghost sm" data-a="exportData">⬇️ 导出备份</button><button class="btn ghost sm" data-a="importData">⬆️ 导入备份</button><button class="btn danger sm" data-a="resetData">清空重置</button></div>
+    <div class="row" style="margin-top:12px"><button class="btn ghost sm" data-a="exitParent">退出家长模式</button></div>
+  </div>`;
+}
+
+/* ================== 弹窗 1：月计划大项 → 自动拆周计划向导 ================== */
+let MPF=null;
+function monthPlanForm(mk,editId,presetSubj){
+  const src=editId?S.monthPlans.find(m=>m.id===editId):null;
+  const allWks=weeksOfMonth(src?src.monthKey:(mk||monthKey(new Date())));
+  if(src){
+    const existingWks=S.weekPlans.filter(w=>w.monthPlanId===src.id);
+    const selWks=existingWks.length?existingWks.map(w=>w.weekKey):(src.weekKeys&&src.weekKeys.length?src.weekKeys:allWks.map(w=>w.weekKey));
+    MPF={editId:src.id,monthKey:src.monthKey,title:src.title,subject:src.subject||'阅读',icon:src.icon||'🌙',iconCustom:true,
+      totalQty:src.totalQty||'',startNum:src.startNum||1,unit:src.unit||'单元',weekKeys:selWks,note:src.note||'',
+      customTitles:{},resplitWeeks:false};
+    existingWks.forEach(w=>{MPF.customTitles[w.weekKey]=w.title});
+  }else{
+    const td=todayStr(),curMk=mk||monthKey(new Date()),sb=presetSubj||'阅读';
+    let defWks=curMk===monthKey(new Date())?allWks.filter(w=>w.end>=td).map(w=>w.weekKey):allWks.filter(w=>w.inMonthDays>=3).map(w=>w.weekKey);
+    if(!defWks.length)defWks=allWks.map(w=>w.weekKey);
+    MPF={editId:null,monthKey:curMk,title:'',subject:sb,icon:SUBJ_ICON[sb]||'📚',iconCustom:false,
+      totalQty:1,startNum:1,unit:'本',weekKeys:defWks,note:'',customTitles:{},resplitWeeks:true};
+  }
+  drawMonthPlanForm(false);
+}
+function buildMonthPreview(){
+  const wks=weeksOfMonth(MPF.monthKey).map(w=>w.weekKey).filter(k=>MPF.weekKeys.includes(k));
+  return splitMonthToWeeks(Object.assign({},MPF,{weekKeys:wks}));
+}
+function renderMpPreviewHtml(){
+  const items=buildMonthPreview();
+  if(!MPF.title.trim())return `<div class="pv-hd"><span>👀 自动拆成周计划预览</span></div><div class="sub">输入月计划名称（如“阅读1本课外书”），下方自动生成每周目标～</div>`;
+  if(!items.length)return `<div class="pv-hd"><span>⚠️ 请至少选择 1 周</span></div>`;
+  return `<div class="pv-hd"><span>✨ 将自动拆成 ${items.length} 个周计划（标题可直接微调）</span></div>
+    <div class="pv-list">${items.map((it,i)=>{
+      const val=MPF.customTitles[it.weekKey]!==undefined?MPF.customTitles[it.weekKey]:it.title;
+      return `<div class="pv-item"><span class="pv-d">第${it.weekSeq}周 ${weekShort(it.weekKey)}</span>
+        <input class="inp" data-wk="${it.weekKey}" style="padding:6px 9px;font-size:13px;flex:1" value="${esc(val)}" oninput="MPF.customTitles['${it.weekKey}']=this.value"></div>`;
+    }).join('')}</div>`;
+}
+function mpQtyHintText(){
+  const q=parseInt(MPF.totalQty)||0,u=(MPF.unit||'').trim()||'项',s=Math.max(1,parseInt(MPF.startNum)||1);
+  if(q<=0)return '不填数量时，按所选周数拆成多个阶段周计划';
+  if(q===1)return `👉 含义：本月完成 1 ${u}，将按所选周数平均拆成阶段进度（想按页拆可直接把单位点成“页”并填总页数）`;
+  return `👉 含义：本月共 ${q} ${u}（第 ${s} ～ ${s+q-1} ${u}），自动均分到下方选中的周`;
+}
+function updateMpPreview(){
+  const box=$('#mpPreview'),btn=$('#mpSaveBtn'),hint=$('#mpQtyHint');
+  if(hint)hint.textContent=mpQtyHintText();
+  if(box)box.innerHTML=renderMpPreviewHtml();
+  if(btn){const n=buildMonthPreview().length;btn.textContent=MPF.editId?(MPF.resplitWeeks?`保存并重拆为 ${n} 个周计划`:'保存修改'):`保存并拆成 ${n} 个周计划`}
+}
+function drawMonthPlanForm(keep){
+  const f=MPF,allWks=weeksOfMonth(f.monthKey),items=buildMonthPreview();
+  openModal(`<h3>${f.editId?'编辑月计划大项':'录入月计划大项（自动拆成周计划）'}</h3>
+  <div class="row" style="justify-content:center;margin-bottom:6px">
+    <button class="nav-btn s" data-a="mpMonth" data-n="-1">‹</button>
+    <b style="font-size:16px">${f.monthKey.slice(0,4)}年${+f.monthKey.slice(5)}月</b>
+    <button class="nav-btn s" data-a="mpMonth" data-n="1">›</button>
+  </div>
+  <label>本月大项名称</label><input id="mpTitle" class="inp" value="${esc(f.title)}" oninput="MPF.title=this.value;updateMpPreview()" placeholder="例如：阅读 1 本课外书 / 英语复习 2 个单元">
+  <label>科目 & 图标</label>
+  <div class="chips" style="margin-bottom:8px">${Object.keys(SUBJ).map(s=>`<button class="chip ${f.subject===s?'on':''}" data-a="mpSubj" data-v="${s}">${s}</button>`).join('')}</div>
+  <div class="chips">${ICONS.slice(0,12).map(i=>`<button class="ichip ${f.icon===i?'on':''}" data-a="mpIcon" data-v="${i}">${i}</button>`).join('')}</div>
+  <label>目标数量（用于自动均分到每周）</label>
+  <div class="row">
+    <div style="flex:1;min-width:95px"><label style="margin-top:0;font-size:12px">总数量（共多少）</label><input id="mpQty" class="inp" type="number" inputmode="numeric" value="${f.totalQty}" oninput="MPF.totalQty=this.value;MPF.customTitles={};if(MPF.editId)MPF.resplitWeeks=true;updateMpPreview()" placeholder="如 160 或 2"></div>
+    <div style="flex:1;min-width:85px"><label style="margin-top:0;font-size:12px">单位</label><input id="mpUnit" class="inp" value="${esc(f.unit)}" oninput="MPF.unit=this.value;MPF.customTitles={};if(MPF.editId)MPF.resplitWeeks=true;updateMpPreview()" placeholder="页/单元/本"></div>
+    <div style="flex:1;min-width:105px"><label style="margin-top:0;font-size:12px">从第几开始</label><input id="mpStart" class="inp" type="number" inputmode="numeric" value="${f.startNum}" oninput="MPF.startNum=this.value;MPF.customTitles={};if(MPF.editId)MPF.resplitWeeks=true;updateMpPreview()" placeholder="默认 1"></div>
+  </div>
+  <div class="chips" style="margin-top:8px">${UNITS.map(u=>`<button class="chip ${f.unit===u?'on':''}" data-a="mpUnit" data-v="${u}">${u}</button>`).join('')}</div>
+  <div class="hint" id="mpQtyHint">${mpQtyHintText()}</div>
+  <label>拆到本月的哪几周</label>
+  <div class="chips">${allWks.map(w=>`<button class="chip ${f.weekKeys.includes(w.weekKey)?'on':''}" data-a="mpWeek" data-v="${w.weekKey}">${w.label}</button>`).join('')}</div>
+  <label>小提示（可选）</label><input id="mpNote" class="inp" value="${esc(f.note)}" oninput="MPF.note=this.value" placeholder="例如：读完简单说一说内容">
+  <div class="preview-box" id="mpPreview">${renderMpPreviewHtml()}</div>
+  ${f.editId?`<div style="margin-top:10px"><button class="chip ${f.resplitWeeks?'on':''}" data-a="mpToggleResplit">${f.resplitWeeks?'☑️':'⬜'} 按上方规则重新生成未细化的周计划</button></div>`:''}
+  <div id="modalErr" class="hint" style="color:var(--red);font-weight:700;display:none"></div>
+  <div class="mbtns">
+    ${f.editId?`<button class="btn danger" data-a="delMonthPlan">删除月计划</button>`:''}
+    <button class="btn ghost" data-a="closeModal">取消</button>
+    <button class="btn" id="mpSaveBtn" data-a="saveMonthPlan">${f.editId?(f.resplitWeeks?`保存并重拆为 ${items.length} 个周计划`:'保存修改'):`保存并拆成 ${items.length} 个周计划`}</button>
+  </div>`,keep);
+}
+
+/* ================== 弹窗 2：周计划细化 → 自动生成日时间轴 ================== */
+let WPF=null;
+function weekPlanForm(wk,editId,presetMonthId,presetSubj){
+  const src=editId?S.weekPlans.find(w=>w.id===editId):null;
+  if(src){
+    WPF={editId:src.id,monthPlanId:src.monthPlanId||'',weekKey:src.weekKey,title:src.title,subject:src.subject||'其他',icon:src.icon||'🗓️',iconCustom:true,
+      detailMode:src.detailMode||'subtasks',subtasksText:src.subtasksText||'',rangeStart:src.rangeStart||1,rangeEnd:src.rangeEnd||10,rangeUnit:src.rangeUnit||'页',
+      daysOfWeek:[...(src.daysOfWeek||[1,2,3,4,5])],prefTime:src.prefTime||'19:30',duration:src.duration||25,starsPerDay:src.starsPerDay||2,note:src.note||'',
+      skipDates:{},resplitDays:true,showMore:false};
+  }else{
+    const sb=presetSubj||'数学';
+    WPF={editId:null,monthPlanId:presetMonthId||'',weekKey:wk||weekKey(new Date()),title:'',subject:sb,icon:SUBJ_ICON[sb]||'📐',iconCustom:false,
+      detailMode:'subtasks',subtasksText:'',rangeStart:1,rangeEnd:10,rangeUnit:'页',
+      daysOfWeek:[1,2,3,4,5],prefTime:'19:30',duration:25,starsPerDay:2,note:'',skipDates:{},resplitDays:true,showMore:false};
+  }
+  drawWeekPlanForm(false);
+}
+function buildWeekDayPreview(){
+  const f=WPF,wr={start:f.weekKey,end:ymd(addDays(parse(f.weekKey),6))},td=todayStr();
+  const startD=td>=wr.start&&td<=wr.end?td:wr.start;
+  let dates=collectDates(startD,wr.end,f.daysOfWeek).filter(ds=>!f.skipDates[ds]);
+  const items=splitWeekToDays(f,dates);
+  // 模拟避开当天已有任务时间
+  const tempByDate={};
+  return items.map(it=>{
+    const existing=S.dayTasks.filter(t=>!(f.editId&&t.weekPlanId===f.editId&&!(S.done[t.date]&&S.done[t.date][t.id])))
+      .filter(t=>t.date===it.date||(t.isHabit&&t.habitDays.includes(parse(it.date).getDay())));
+    const added=tempByDate[it.date]||[];
+    const slot=findFreeSlot(it.date,f.prefTime,f.duration,[...existing,...added]);
+    added.push({startTime:slot,duration:f.duration});tempByDate[it.date]=added;
+    return {date:it.date,title:it.title,startTime:slot,endTime:fromMin(toMin(slot)+f.duration)};
+  });
+}
+function renderWpPreviewHtml(){
+  const items=buildWeekDayPreview();
+  const skipCnt=Object.keys(WPF.skipDates).length;
+  if(!WPF.title.trim())return `<div class="pv-hd"><span>👀 日时间轴预览</span></div><div class="sub">填好周计划与本周内容，这里会显示自动排入每天几点的任务～</div>`;
+  if(!items.length)return `<div class="pv-hd"><span>⚠️ 暂未生成日任务</span></div><div class="sub">${WPF.detailMode==='subtasks'?'请在上方写至少 1 行本周要做的具体事项，并选好星期几。':'请检查星期几和日期范围（已过去的日期不会再新排）。'}</div>`;
+  return `<div class="pv-hd"><span>✨ 将自动排入 ${items.length} 个日时间轴任务</span>${skipCnt?`<button class="link" data-a="wpResetSkip">恢复已跳过(${skipCnt})</button>`:''}</div>
+    <div class="pv-list">${items.map(it=>`<div class="pv-item"><span class="pv-d">${mdShort(it.date)} ${WD[parse(it.date).getDay()]} ${it.startTime}~${it.endTime}</span>
+      <span class="pv-t">${esc(it.title)}</span><button class="pv-del" data-a="wpSkip" data-d="${it.date}" title="跳过这天">✕</button></div>`).join('')}</div>`;
+}
+function updateWpPreview(){
+  const box=$('#wpPreview'),btn=$('#wpSaveBtn');
+  if(box)box.innerHTML=renderWpPreviewHtml();
+  if(btn){const n=buildWeekDayPreview().length;btn.textContent=n>0?`保存并生成 ${n} 个日任务`:(WPF.editId?'保存修改':'保存周计划')}
+}
+function drawWeekPlanForm(keep){
+  const f=WPF,mp=f.monthPlanId&&S.monthPlans.find(m=>m.id===f.monthPlanId),items=buildWeekDayPreview();
+  const modeBody=f.detailMode==='subtasks'?`
+    <label>本周具体做什么（每行写 1 项，自动排到每天）</label>
+    <textarea id="wpSubtasks" class="inp" oninput="WPF.subtasksText=this.value;updateWpPreview()" placeholder="例如：\n听写 Unit 1 核心单词\n朗读课文 2 遍\n完成单元练习卷">${esc(f.subtasksText)}</textarea>
+  `:f.detailMode==='range'?`
+    <div class="row">
+      <div style="flex:1"><label>从第几开始</label><input id="wpRangeStart" class="inp" type="number" inputmode="numeric" value="${f.rangeStart}" oninput="WPF.rangeStart=parseInt(this.value)||1;updateWpPreview()"></div>
+      <div style="flex:1"><label>到第几结束</label><input id="wpRangeEnd" class="inp" type="number" inputmode="numeric" value="${f.rangeEnd}" oninput="WPF.rangeEnd=parseInt(this.value)||1;updateWpPreview()"></div>
+      <div style="flex:1"><label>单位</label><input id="wpRangeUnit" class="inp" value="${esc(f.rangeUnit)}" oninput="WPF.rangeUnit=this.value;updateWpPreview()"></div>
+    </div>
+  `:`<div class="hint">选中的每一天都会生成「${esc(f.title||'该任务')}」。</div>`;
+
+  openModal(`<h3>${f.editId?'① 细化周计划':'① 新建周计划'} · ${weekShort(f.weekKey)}</h3>
+  <div class="row" style="justify-content:space-between;margin-bottom:6px">
+    ${mp?`<span class="tag plan">🌙 来自：${esc(mp.title)}</span>`:'<span></span>'}
+    <div class="row" style="gap:6px"><button class="nav-btn s" data-a="wpWeek" data-n="-1">‹</button><button class="nav-btn s" data-a="wpWeek" data-n="1">›</button></div>
+  </div>
+  <input id="wpTitle" class="inp" value="${esc(f.title)}" oninput="WPF.title=this.value;updateWpPreview()" placeholder="计划名称，如：英语 Unit 1 复习">
+  <div class="seg" style="margin-top:10px">${[['subtasks','📝 写清单'],['range','🔢 按量均分'],['repeat','🔁 每天做']].map(m=>`<button class="${f.detailMode===m[0]?'on':''}" data-a="wpMode" data-v="${m[0]}">${m[1]}</button>`).join('')}</div>
+  ${modeBody}
+  <label>② 选周几做 & 预估用时</label>
+  <div class="chips">${WD_ORDER.map(w=>`<button class="chip ${f.daysOfWeek.includes(w)?'on':''}" data-a="wpDay" data-v="${w}">${WD[w].slice(1)}</button>`).join('')}
+    <button class="link" data-a="wpDays" data-v="12345">工作日</button><button class="link" data-a="wpDays" data-v="0123456">每天</button><button class="link" data-a="wpDays" data-v="06">周末</button>
+  </div>
+  <div class="chips" style="margin-top:8px">${[15,20,25,30,45].map(m=>`<button class="chip ${f.duration==m?'on':''}" data-a="wpSet" data-k="duration" data-v="${m}">${m}分</button>`).join('')}</div>
+  <div class="preview-box" id="wpPreview">${renderWpPreviewHtml()}</div>
+  <div style="margin-top:10px"><button class="link" data-a="wpToggleMore">${f.showMore?'▾ 收起更多设置':'▸ 更多设置'}（${f.subject} · ${f.prefTime} · ${f.starsPerDay}⭐）</button></div>
+  ${f.showMore?`<div class="card" style="margin-top:6px;padding:12px">
+    <label style="margin-top:0">科目</label>
+    <div class="chips">${Object.keys(SUBJ).map(s=>`<button class="chip ${f.subject===s?'on':''}" data-a="wpSubj" data-v="${s}">${s}</button>`).join('')}</div>
+    <label>期望开始时间 & 每天奖励</label>
+    <div class="row"><input id="wpPrefTime" class="inp" type="time" style="width:130px" value="${f.prefTime}" oninput="WPF.prefTime=this.value;updateWpPreview()">
+      ${[1,2,3].map(s=>`<button class="chip ${f.starsPerDay==s?'on':''}" data-a="wpSet" data-k="starsPerDay" data-v="${s}">${s}⭐/天</button>`).join('')}</div>
+    <label>小提示</label><input id="wpNote" class="inp" value="${esc(f.note)}" oninput="WPF.note=this.value" placeholder="可选">
+  </div>`:''}
+  <div id="modalErr" class="hint" style="color:var(--red);font-weight:700;display:none"></div>
+  <div class="mbtns">
+    ${f.editId?`<button class="btn danger" data-a="delWeekPlan">删除</button>`:''}
+    <button class="btn ghost" data-a="closeModal">取消</button>
+    <button class="btn" id="wpSaveBtn" data-a="saveWeekPlan">${items.length>0?`保存并生成 ${items.length} 个日任务`:(f.editId?'保存修改':'保存周计划')}</button>
+  </div>`,keep);
+}
+
+/* ================== 弹窗 3：日任务 / 固定习惯 & 奖励表单 ================== */
+let DTF=null,RW=null;
+function dayTaskForm(id,preset){
+  const src=id?S.dayTasks.find(t=>t.id===id):null;
+  if(src){
+    DTF={id:src.id,isHabit:src.isHabit,date:src.date||todayStr(),habitDays:[...(src.habitDays||[1,2,3,4,5])],title:src.title,subject:src.subject||'其他',icon:src.icon||'📝',startTime:src.startTime||'',duration:src.duration||20,stars:src.stars||1,note:src.note||'',subText:(src.subtasks||[]).map(x=>x.text).join('\n')};
+  }else{
+    DTF=Object.assign({id:null,isHabit:false,date:cur,habitDays:[1,2,3,4,5],title:'',subject:'其他',icon:'📝',startTime:'',duration:20,stars:1,note:'',subText:''},preset||{});
+  }
+  drawDayTaskForm(false);
+}
+function drawDayTaskForm(keep){
+  const f=DTF;
+  openModal(`<h3>${f.id?'编辑任务':'添加日任务 / 固定习惯'}</h3>
+  <div class="seg"><button class="${!f.isHabit?'on':''}" data-a="dtType" data-v="0">📌 单日临时任务</button><button class="${f.isHabit?'on':''}" data-a="dtType" data-v="1">🔁 每日固定习惯</button></div>
+  <label>任务名称</label><input id="dtTitle" class="inp" value="${esc(f.title)}" oninput="DTF.title=this.value" placeholder="例如：订正数学试卷">
+  ${f.isHabit?`<label>每周哪几天</label><div class="chips">${WD_ORDER.map(w=>`<button class="chip ${f.habitDays.includes(w)?'on':''}" data-a="dtDay" data-v="${w}">${WD[w]}</button>`).join('')}</div>`
+    :`<label>日期</label><input id="dtDate" class="inp" type="date" value="${f.date}" oninput="DTF.date=this.value">`}
+  <label>预估用时（分钟）</label>
+  <div class="row"><input id="dtDur" class="inp" type="number" inputmode="numeric" min="1" style="width:90px" value="${f.duration}" oninput="DTF.duration=Math.max(1,parseInt(this.value)||15)">
+    <div class="chips">${[10,15,20,30,45].map(m=>`<button class="chip ${f.duration==m?'on':''}" data-a="dtSet" data-k="duration" data-v="${m}">${m}分</button>`).join('')}</div></div>
+  <label>科目 & 星星</label>
+  <div class="chips" style="margin-bottom:8px">${Object.keys(SUBJ).map(s=>`<button class="chip ${f.subject===s?'on':''}" data-a="dtSubj" data-v="${s}">${s}</button>`).join('')}</div>
+  <div class="chips">${[1,2,3,4,5].map(n=>`<button class="chip ${f.stars==n?'on':''}" data-a="dtSet" data-k="stars" data-v="${n}">${n}⭐</button>`).join('')}</div>
+  <label>内嵌小清单（可选，每行一项，类似 Structured 子步骤）</label>
+  <textarea id="dtSubText" class="inp" style="min-height:74px" oninput="DTF.subText=this.value" placeholder="例如：\n语文作业\n数学作业">${esc(f.subText)}</textarea>
+  <label>小提示</label><input id="dtNote" class="inp" value="${esc(f.note)}" oninput="DTF.note=this.value" placeholder="可选">
+  <div id="modalErr" class="hint" style="color:var(--red);font-weight:700;display:none"></div>
+  <div class="mbtns">${f.id?`<button class="btn danger" data-a="delDayTask">删除</button>`:''}<button class="btn ghost" data-a="closeModal">取消</button><button class="btn" data-a="saveDayTask">保存</button></div>`,keep);
+}
+
+function rewardForm(id){const r=id?S.rewards.find(x=>x.id===id):null;RW=r?Object.assign({},r):{id:null,icon:'🎁',title:'',cost:30};drawRewardForm(false)}
+function drawRewardForm(keep){const r=RW;
+  openModal(`<h3>${r.id?'编辑奖励':'添加奖励'}</h3>
+  <label>奖励内容</label><input class="inp" value="${esc(r.title)}" oninput="RW.title=this.value" placeholder="例如：周末去公园玩">
+  <label>需要多少星星</label><input class="inp" type="number" inputmode="numeric" value="${r.cost}" oninput="RW.cost=parseInt(this.value)||0">
+  <label>图标</label><div class="chips">${RICONS.map(i=>`<button class="ichip ${r.icon===i?'on':''}" data-a="rSet" data-v="${i}">${i}</button>`).join('')}</div>
+  <div class="mbtns">${r.id?`<button class="btn danger" data-a="delReward">删除</button>`:''}<button class="btn ghost" data-a="closeModal">取消</button><button class="btn" data-a="saveReward">保存</button></div>`,keep)}
+
+/* ================== 特效、弹窗与核心操作 ================== */
+let celebQ=[];
+function openModal(html,keep){const sh=$('#sheet'),sc=sh.scrollTop;sh.innerHTML=html;$('#modal').classList.remove('hidden');sh.scrollTop=keep?sc:0}
+function modalErr(msg){const el=$('#modalErr');if(el){el.textContent='⚠️ '+msg;el.style.display='block'}toast(msg)}
+function closeModal(){$('#modal').classList.add('hidden');if(celebQ.length)setTimeout(showCeleb,250)}
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2200)}
+function flyStar(x,y,txt){const el=document.createElement('div');el.className='fly';el.textContent=txt;el.style.left=x+'px';el.style.top=y+'px';document.body.appendChild(el);setTimeout(()=>el.remove(),1000)}
+let AC;
+function chime(big){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+  const notes=big?[523,659,784,1047]:[784,1175];
+  notes.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;const t=AC.currentTime+i*.09;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.38);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.42)})}catch(e){}}
+const fx=$('#fx'),cx=fx.getContext('2d');let parts=[],animating=false;
+function sizeFx(){const r=window.devicePixelRatio||1;fx.width=innerWidth*r;fx.height=innerHeight*r}
+sizeFx();addEventListener('resize',sizeFx);
+function confetti(n,x,y){const cols=['#E88D87','#F2C14E','#4EA885','#5E7FA3','#8E7CC3','#E5A26E'];
+  x=x??innerWidth/2;y=y??innerHeight/2;
+  for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*15,vy:-Math.random()*15-4,s:6+Math.random()*7,c:cols[i%cols.length],r:Math.random()*6,vr:(Math.random()-.5)*.3,life:130,star:Math.random()<.22});
+  if(!animating){animating=true;requestAnimationFrame(tick)}}
+function tick(){const r=window.devicePixelRatio||1;cx.setTransform(r,0,0,r,0,0);cx.clearRect(0,0,innerWidth,innerHeight);
+  parts.forEach(p=>{p.vy+=.44;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.life--;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);
+    if(p.star){cx.font=(p.s*2.2)+'px serif';cx.fillText('⭐',0,0)}else{cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2)}cx.restore()});
+  parts=parts.filter(p=>p.life>0&&p.y<innerHeight+60);
+  if(parts.length)requestAnimationFrame(tick);else{animating=false;cx.clearRect(0,0,innerWidth,innerHeight)}}
+function showCeleb(){const c=celebQ.shift();if(!c)return;confetti(150);chime(true);
+  openModal(`<div class="celeb"><div class="cicon">${c.icon}</div><h2>${c.title}</h2><p>${c.text}</p><button class="btn big" data-a="closeModal">太棒了！</button></div>`)}
+function afterChange(silent){
+  const st=stats(),lv=levelOf(st.earned);
+  if(lv>S.lastLevel){if(!silent)celebQ.push({icon:LEVELS[lv][2],title:`升级啦！Lv.${lv+1}`,text:`恭喜成为「${LEVELS[lv][1]}」！`});S.lastLevel=lv}
+  S.weekPlans.forEach(w=>{if(isWeekPlanDone(w)&&!w.celebrated){w.celebrated=true;if(!silent)celebQ.push({icon:w.icon||'🗓️',title:'周计划全部完成！',text:`「${esc(w.title)}」达成！<br>额外获得 +${w.bonusStars??WEEK_BONUS}⭐`})}});
+  S.monthPlans.forEach(m=>{if(isMonthPlanDone(m)&&!m.celebrated){m.celebrated=true;if(!silent)celebQ.push({icon:m.icon||'🌙',title:'月计划大项达成！',text:`「${esc(m.title)}」全部完成！<br>额外获得 +${m.bonusStars??MONTH_BONUS}⭐`})}});
+  BADGES.forEach(b=>{if(!S.badges.includes(b.id)&&b.test(st)){S.badges.push(b.id);if(!silent)celebQ.push({icon:b.icon,title:'获得新徽章！',text:`「${b.name}」—— ${b.desc}`})}});
+  save();
+  if(celebQ.length&&$('#modal').classList.contains('hidden'))setTimeout(showCeleb,650);
+}
+
+let pinBuf='',pinCb=null;
+function drawDots(){$('#dots').innerHTML=[0,1,2,3].map(i=>`<i class="${i<pinBuf.length?'f':''}"></i>`).join('')}
+function askPin(cb,title){pinBuf='';pinCb=cb;
+  openModal(`<div class="pin"><h3>🔒 ${title||'请输入家长密码'}</h3><div class="dots" id="dots"></div>
+  <div class="pad">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button data-a="pin" data-k="${k}">${k}</button>`).join('')}</div>
+  <button class="link" data-a="closeModal">取消</button></div>`);drawDots()}
+function requireParentThen(fn){if(parent)return fn();askPin(()=>{parent=true;render();fn()},'此操作需要家长密码')}
+
+function quickAddDayTask(ds,subj,title,estMin){
+  const text=String(title||'').trim();
+  if(!text)return toast('请先输入任务内容');
+  const est=Math.max(1,parseInt(estMin)||15);
+  const col=SUBJ[subj]||SUBJ.其他;
+  S.dayTasks.push({id:uid(),weekPlanId:'',monthPlanId:'',date:ds,isHabit:false,habitDays:[],title:text,subject:subj,color:col,icon:SUBJ_ICON[subj]||'📝',startTime:'',duration:est,stars:1,note:'',subtasks:[],seq:99});
+  openQaBucket=null;
+  save();render();toast('已添加 ✅');
+}
+function quickAddFromRow(ds,subj,bkey){
+  const inp=$('#qa_'+bkey),minInp=$('#qae_'+bkey);
+  quickAddDayTask(ds,subj,inp?inp.value:'',minInp?minInp.value:15);
+}
+function deleteDayItem(ds,id){
+  const t=S.dayTasks.find(x=>x.id===id);if(!t)return;
+  if(!t.isHabit){
+    if(!confirm(`确定删除「${t.title}」吗？`))return;
+    S.dayTasks=S.dayTasks.filter(x=>x.id!==id);
+    if(S.timer&&S.timer.taskId===id)S.timer=null;
+    afterChange(true);render();toast('已删除');
+    return;
+  }
+  openModal(`<h3>删除每日习惯「${esc(t.title)}」</h3>
+    <div class="sub" style="margin-bottom:16px">这是一个每周固定重复的任务，你想只移除今天的，还是永久删除？</div>
+    <button class="fab-opt" data-a="delHabitToday" data-date="${ds}" data-id="${id}"><span>📅</span><div><b>仅今天不显示</b><small>${md(parse(ds))} 这一天跳过，明天及以后照常保留</small></div></button>
+    <button class="fab-opt" data-a="delHabitAll" data-date="${ds}" data-id="${id}"><span>🗑️</span><div><b>永久删除这个习惯</b><small>从今天起以后不再安排（过去已完成的记录保留）</small></div></button>
+    <div class="mbtns"><button class="btn ghost" data-a="closeModal">取消</button></div>`);
+}
+
+function deleteMonthPlanById(mid){
+  const mp=S.monthPlans.find(m=>m.id===mid);if(!mp)return;
+  if(!confirm(`确定删除「${mp.title}」及未完成的周/日任务吗？（已完成记录保留）`))return;
+  S.dayTasks=S.dayTasks.filter(t=>t.monthPlanId!==mid||(S.done[t.date]&&S.done[t.date][t.id]));
+  S.dayTasks.forEach(t=>{if(t.monthPlanId===mid){t.monthPlanId='';t.weekPlanId=''}});
+  S.weekPlans=S.weekPlans.filter(w=>w.monthPlanId!==mid);
+  S.monthPlans=S.monthPlans.filter(m=>m.id!==mid);
+  afterChange(true);closeModal();render();toast('月计划已删除');
+}
+
+function deleteWeekPlanById(wid){
+  const wp=S.weekPlans.find(w=>w.id===wid);if(!wp)return;
+  if(!confirm(`确定删除「${wp.title}」吗？（未完成的日任务会被移除，已完成记录保留）`))return;
+  S.dayTasks=S.dayTasks.filter(t=>t.weekPlanId!==wid||(S.done[t.date]&&S.done[t.date][t.id]));
+  S.dayTasks.forEach(t=>{if(t.weekPlanId===wid)t.weekPlanId=''});
+  S.weekPlans=S.weekPlans.filter(w=>w.id!==wid);
+  afterChange(true);closeModal();render();toast('周计划已删除');
+}
+
+function toggleTask(ds,id,e){
+  if(ds>todayStr()){toast('还没到这一天哦～');return}
+  const t=S.dayTasks.find(x=>x.id===id);if(!t)return;
+  S.done[ds]=S.done[ds]||{};const r=S.done[ds][id];
+  if(!r){
+    if(S.dayMeta[ds]&&S.dayMeta[ds][id])S.dayMeta[ds][id].fail=false;
+    const ok=!S.requireApprove||parent;
+    S.done[ds][id]={s:t.stars,ok};
+    const x=e?e.clientX:innerWidth/2,y=e?e.clientY:innerHeight/2;
+    flyStar(x,y,ok?`+${t.stars}⭐`:'⏳');confetti(35,x,y);chime(false);
+    toast(CHEERS[Math.floor(Math.random()*CHEERS.length)]+(ok?'':' 等爸妈检查'));
+    if(dayComplete(ds))celebQ.unshift({icon:'🎉',title:ds===todayStr()?'今天全部完成！':'这天全部完成！',text:'真厉害！坚持下去，好习惯稳稳养成～'});
+  }else{
+    if(r.ok&&S.requireApprove&&!parent){toast('已经被爸妈检查通过啦～');return}
+    delete S.done[ds][id];if(!Object.keys(S.done[ds]).length)delete S.done[ds];
+    toast('已取消打勾');
+  }
+  afterChange();render();
+}
+function deferItemToToday(taskId,ds){
+  const td=todayStr();if(ds>=td)return false;
+  const t=S.dayTasks.find(x=>x.id===taskId);if(!t)return false;
+  if(!t.isHabit){
+    if(S.done[ds]&&S.done[ds][t.id])return false;
+    t.date=td;t.startTime=findFreeSlot(td,t.startTime||'19:00',t.duration||20,tasksForDay(td));return true;
+  }
+  S.deferred[`${ds}#${t.id}`]=true;
+  const slot=findFreeSlot(td,'19:00',t.duration||20,tasksForDay(td));
+  S.dayTasks.push({id:uid(),weekPlanId:'',monthPlanId:'',date:td,isHabit:false,habitDays:[],title:`补做：${t.title}`,subject:t.subject,color:t.color,icon:t.icon,startTime:slot,duration:t.duration||20,stars:t.stars,note:`原定 ${md(parse(ds))}`,subtasks:[],seq:99});
+  return true;
+}
+
+const ACT={
+  tab:d=>{view=d.v;if(view==='day')cur=todayStr();render();scrollTo(0,0)},
+  pickDay:d=>{cur=d.date;render()},
+  stripWeek:d=>{cur=ymd(addDays(parse(cur),7*d.n));render()},
+  goToday:()=>{cur=todayStr();render()},
+  dayFilter:d=>{dayFilter=d.v;render()},
+  dayMode:d=>{dayMode=d.v;render()},
+  printSheet:()=>window.print&&window.print(),
+  toggleTimer:d=>startStopTimer(d.date,d.id),
+  toggleFail:d=>{const ds=d.date,id=d.id,t=S.dayTasks.find(x=>x.id===id);if(!t)return;
+    const curFail=getMeta(ds,t).fail;
+    S.dayMeta[ds]=S.dayMeta[ds]||{};S.dayMeta[ds][id]=Object.assign({},S.dayMeta[ds][id]||{},{fail:!curFail});
+    if(!curFail&&S.done[ds]&&S.done[ds][id]){
+      if(S.done[ds][id].ok&&S.requireApprove&&!parent){toast('已经被爸妈通过了，需家长取消');return}
+      delete S.done[ds][id];if(!Object.keys(S.done[ds]).length)delete S.done[ds];
+    }
+    save();render()},
+  setWeather:d=>{setDailyLog(d.date,{weather:d.v});render()},
+  toggleSign:d=>{const l=getDailyLog(d.date);setDailyLog(d.date,{signed:!l.signed});render()},
+  toggleWrongCleared:d=>{const l=getDailyLog(d.date);setDailyLog(d.date,{wrongCleared:!l.wrongCleared});render()},
+  rateDay:d=>{const l=getDailyLog(d.date);l.selfRate[d.k]=+d.v;setDailyLog(d.date,{selfRate:l.selfRate});render()},
+  toggleQa:d=>{openQaBucket=openQaBucket===d.bkey?null:d.bkey;render();if(openQaBucket)setTimeout(()=>{const el=$('#qa_'+openQaBucket);if(el&&el.focus)el.focus()},0)},
+  closeQa:()=>{openQaBucket=null;render()},
+  quickAdd:d=>quickAddFromRow(d.date,d.subj,d.bkey),
+  delDayItem:d=>deleteDayItem(d.date,d.id),
+  delHabitToday:d=>{S.skipHabit[`${d.date}#${d.id}`]=true;if(S.timer&&S.timer.taskId===d.id&&S.timer.ds===d.date)S.timer=null;save();closeModal();render();toast('已从今天移除')},
+  delHabitAll:d=>{const t=S.dayTasks.find(x=>x.id===d.id);if(t){const prev=ymd(addDays(parse(d.date),-1));if((t.from||d.date)>prev)S.dayTasks=S.dayTasks.filter(x=>x!==t);else t.until=prev}
+    if(S.timer&&S.timer.taskId===d.id)S.timer=null;afterChange(true);closeModal();render();toast('已删除该每日习惯')},
+  addDayTaskSubj:d=>dayTaskForm(null,{isHabit:false,date:d.date,subject:d.subj,icon:SUBJ_ICON[d.subj]||'📝'}),
+  monthMode:d=>{monthMode=d.v;render()},
+  monthFilter:d=>{monthFilter=d.v;render()},
+  newMonthPlanSubj:d=>monthPlanForm(d.mk||monthKey(monCur),null,d.subj),
+  delMonthPlanRow:d=>deleteMonthPlanById(d.id),
+  weekMode:d=>{weekMode=d.v;render()},
+  weekState:d=>{weekStateFilter=d.v;render()},
+  newWeekPlanSubj:d=>weekPlanForm(d.wk||ymd(wkCur),null,'',d.subj),
+  delWeekPlanRow:d=>deleteWeekPlanById(d.id),
+  week:d=>{wkCur=addDays(wkCur,7*d.n);render()},
+  goThisWeek:()=>{wkCur=mondayOf(new Date());render()},
+  jumpWeek:d=>{wkCur=parse(d.wk);view='week';render();scrollTo(0,0)},
+  month:d=>{monCur=new Date(monCur.getFullYear(),monCur.getMonth()+(+d.n),1);render()},
+  goThisMonth:()=>{monCur=new Date(new Date().getFullYear(),new Date().getMonth(),1);render()},
+  openDay:d=>{cur=d.date;view='day';render();scrollTo(0,0)},
+  toggleTask:(d,el,e)=>toggleTask(d.date,d.id,e),
+  toggleSubExp:d=>{const k=`${d.date}#${d.id}`;if(expandedSubs.has(k))expandedSubs.delete(k);else expandedSubs.add(k);render()},
+  toggleSub:d=>{const ds=d.date,tid=d.id,sid=d.sid;S.subDone[ds]=S.subDone[ds]||{};S.subDone[ds][tid]=S.subDone[ds][tid]||{};
+    if(S.subDone[ds][tid][sid])delete S.subDone[ds][tid][sid];else S.subDone[ds][tid][sid]=true;save();render()},
+  openParent:()=>{if(view==='parent'){view='day';render();return}requireParentThen(()=>{view='parent';render();scrollTo(0,0)})},
+  exitParent:()=>{parent=false;view='day';render();toast('已退出家长模式')},
+  pin:d=>{if(d.k==='⌫')pinBuf=pinBuf.slice(0,-1);else if(pinBuf.length<4)pinBuf+=d.k;drawDots();
+    if(pinBuf.length===4){if(pinBuf===S.pin){const cb=pinCb;pinCb=null;$('#modal').classList.add('hidden');cb&&cb()}
+      else{const el=$('#dots');el.classList.add('shake');pinBuf='';setTimeout(()=>{el.classList.remove('shake');drawDots()},350)}}},
+  closeModal:()=>closeModal(),
+  fab:()=>openModal(`<h3>✨ 快速规划</h3>
+    <button class="fab-opt" data-a="newMonthPlan"><span>🌙</span><div><b>录入月计划大项</b><small>如“阅读1本课外书”“英语复习2个单元”，自动拆成周计划</small></div></button>
+    <button class="fab-opt" data-a="newWeekPlan"><span>🗓️</span><div><b>录入 / 细化周计划</b><small>写明本周每日细节，自动排入每天的时间轴</small></div></button>
+    <button class="fab-opt" data-a="newDayTask"><span>📅</span><div><b>添加单日任务 / 每日习惯</b><small>临时作业、或每天固定时间要做的事</small></div></button>
+    <div class="mbtns"><button class="btn ghost" data-a="closeModal">关闭</button></div>`),
+  // 月计划向导
+  newMonthPlan:d=>monthPlanForm(d.mk||monthKey(monCur)),
+  editMonthPlan:d=>monthPlanForm(null,d.id),
+  mpMonth:d=>{const [y,m]=MPF.monthKey.split('-').map(Number);MPF.monthKey=monthKey(new Date(y,m-1+(+d.n),1));
+    MPF.weekKeys=weeksOfMonth(MPF.monthKey).map(w=>w.weekKey);MPF.customTitles={};if(MPF.editId)MPF.resplitWeeks=true;drawMonthPlanForm(true)},
+  mpSubj:d=>{MPF.subject=d.v;if(!MPF.iconCustom)MPF.icon=SUBJ_ICON[d.v]||'📚';drawMonthPlanForm(true)},
+  mpIcon:d=>{MPF.icon=d.v;MPF.iconCustom=true;drawMonthPlanForm(true)},
+  mpUnit:d=>{MPF.unit=d.v;MPF.customTitles={};if(MPF.editId)MPF.resplitWeeks=true;drawMonthPlanForm(true)},
+  mpWeek:d=>{MPF.weekKeys=MPF.weekKeys.includes(d.v)?MPF.weekKeys.filter(x=>x!==d.v):[...MPF.weekKeys,d.v];if(MPF.editId)MPF.resplitWeeks=true;drawMonthPlanForm(true)},
+  mpToggleResplit:()=>{MPF.resplitWeeks=!MPF.resplitWeeks;drawMonthPlanForm(true)},
+  saveMonthPlan:()=>{
+    const f=MPF;if(!f)return;
+    const gv=id=>{const el=$(id);return el?el.value:null};
+    if(gv('#mpTitle')!==null)f.title=gv('#mpTitle');
+    if(gv('#mpQty')!==null)f.totalQty=gv('#mpQty');
+    if(gv('#mpUnit')!==null)f.unit=gv('#mpUnit');
+    if(gv('#mpStart')!==null)f.startNum=gv('#mpStart');
+    if(gv('#mpNote')!==null)f.note=gv('#mpNote');
+    document.querySelectorAll('#mpPreview input[data-wk]').forEach(el=>{f.customTitles[el.dataset.wk]=el.value});
+    if(!f.title.trim())return modalErr('请填写月计划名称');
+    const items=buildMonthPreview();if(!items.length)return modalErr('请至少勾选 1 周');
+    const col=SUBJ[f.subject]||SUBJ.其他;
+    if(f.editId){
+      const mp=S.monthPlans.find(m=>m.id===f.editId);
+      if(!mp)return modalErr('未找到该月计划，请刷新重试');
+      Object.assign(mp,{monthKey:f.monthKey,title:f.title.trim(),subject:f.subject,color:col,icon:f.icon,totalQty:parseInt(f.totalQty)||0,startNum:parseInt(f.startNum)||1,unit:f.unit.trim(),weekKeys:items.map(x=>x.weekKey),note:f.note.trim()});
+      // 同步科目、图标、备注与微调后的周标题到已有子周计划及未完成日任务
+      S.weekPlans.forEach(w=>{
+        if(w.monthPlanId!==mp.id)return;
+        Object.assign(w,{subject:mp.subject,color:col,icon:mp.icon,note:mp.note});
+        if(f.customTitles[w.weekKey]!==undefined&&f.customTitles[w.weekKey].trim())w.title=f.customTitles[w.weekKey].trim();
+      });
+      S.dayTasks.forEach(t=>{
+        if(t.monthPlanId===mp.id&&!(S.done[t.date]&&S.done[t.date][t.id]))Object.assign(t,{subject:mp.subject,color:col,icon:mp.icon,note:mp.note});
+      });
+      if(f.resplitWeeks){
+        const keepWks=new Set();
+        S.weekPlans=S.weekPlans.filter(w=>{
+          if(w.monthPlanId!==mp.id)return true;
+          const st=weekPlanStats(w);
+          if(w.dailyGenerated||st.done>0){keepWks.add(w.weekKey);return true}
+          return false;
+        });
+        items.forEach(it=>{
+          if(keepWks.has(it.weekKey))return;
+          const t=(f.customTitles[it.weekKey]!==undefined?f.customTitles[it.weekKey]:it.title).trim()||it.title;
+          S.weekPlans.push({id:uid(),monthPlanId:mp.id,weekKey:it.weekKey,weekSeq:it.weekSeq,title:t,subject:mp.subject,color:col,icon:mp.icon,
+            detailMode:it.detailMode,subtasksText:'',rangeStart:it.rangeStart||1,rangeEnd:it.rangeEnd||1,rangeUnit:it.rangeUnit||'',daysOfWeek:[1,2,3,4,5],prefTime:'19:30',duration:25,starsPerDay:2,note:mp.note,dailyGenerated:false,bonusStars:WEEK_BONUS,manualDone:false,celebrated:false,createdAt:Date.now()});
+        });
+      }
+      afterChange(true);closeModal();render();toast('月计划已保存 ✅');
+    }else{
+      const mp={id:uid(),monthKey:f.monthKey,title:f.title.trim(),subject:f.subject,color:col,icon:f.icon,totalQty:parseInt(f.totalQty)||0,startNum:parseInt(f.startNum)||1,unit:f.unit.trim(),weekKeys:items.map(x=>x.weekKey),note:f.note.trim(),bonusStars:MONTH_BONUS,manualDone:false,celebrated:false,createdAt:Date.now()};
+      S.monthPlans.push(mp);
+      items.forEach((it,i)=>{
+        const t=(f.customTitles[it.weekKey]!==undefined?f.customTitles[it.weekKey]:it.title).trim()||it.title;
+        S.weekPlans.push({id:uid(),monthPlanId:mp.id,weekKey:it.weekKey,weekSeq:it.weekSeq,title:t,subject:mp.subject,color:col,icon:mp.icon,
+          detailMode:it.detailMode,subtasksText:'',rangeStart:it.rangeStart||1,rangeEnd:it.rangeEnd||1,rangeUnit:it.rangeUnit||'',daysOfWeek:[1,2,3,4,5],prefTime:'19:30',duration:25,starsPerDay:2,note:mp.note,dailyGenerated:false,bonusStars:WEEK_BONUS,manualDone:false,celebrated:false,createdAt:Date.now()+i});
+      });
+      afterChange(true);closeModal();view='month';monCur=parse(mp.monthKey+'-01');render();toast(`已拆成 ${items.length} 个周计划，点“去细化”即可排到每天 ✅`);
+    }
+  },
+  delMonthPlan:()=>deleteMonthPlanById(MPF.editId),
+  // 周计划细化向导
+  newWeekPlan:d=>weekPlanForm(d.wk||ymd(wkCur)),
+  editWeekPlan:d=>weekPlanForm(null,d.id),
+  wpToggleMore:()=>{WPF.showMore=!WPF.showMore;drawWeekPlanForm(true)},
+  wpWeek:d=>{WPF.weekKey=ymd(addDays(parse(WPF.weekKey),7*d.n));WPF.skipDates={};drawWeekPlanForm(true)},
+  wpMode:d=>{WPF.detailMode=d.v;drawWeekPlanForm(true)},
+  wpDay:d=>{const w=+d.v;WPF.daysOfWeek=WPF.daysOfWeek.includes(w)?WPF.daysOfWeek.filter(x=>x!==w):[...WPF.daysOfWeek,w];WPF.skipDates={};drawWeekPlanForm(true)},
+  wpDays:d=>{WPF.daysOfWeek=d.v.split('').map(Number);WPF.skipDates={};drawWeekPlanForm(true)},
+  wpSet:d=>{WPF[d.k]=d.k==='prefTime'?d.v:+d.v;drawWeekPlanForm(true)},
+  wpSubj:d=>{WPF.subject=d.v;if(!WPF.iconCustom)WPF.icon=SUBJ_ICON[d.v]||'📝';drawWeekPlanForm(true)},
+  wpSkip:d=>{WPF.skipDates[d.d]=true;drawWeekPlanForm(true)},
+  wpResetSkip:()=>{WPF.skipDates={};drawWeekPlanForm(true)},
+  saveWeekPlan:()=>{
+    const f=WPF;if(!f)return;
+    const gv=id=>{const el=$(id);return el?el.value:null};
+    if(gv('#wpTitle')!==null)f.title=gv('#wpTitle');
+    if(gv('#wpSubtasks')!==null)f.subtasksText=gv('#wpSubtasks');
+    if(gv('#wpRangeStart')!==null)f.rangeStart=parseInt(gv('#wpRangeStart'))||1;
+    if(gv('#wpRangeEnd')!==null)f.rangeEnd=parseInt(gv('#wpRangeEnd'))||1;
+    if(gv('#wpRangeUnit')!==null)f.rangeUnit=gv('#wpRangeUnit');
+    if(gv('#wpPrefTime')!==null)f.prefTime=gv('#wpPrefTime')||'19:30';
+    if(gv('#wpNote')!==null)f.note=gv('#wpNote');
+    if(!f.title.trim())return modalErr('请填写周计划名称');
+    const items=buildWeekDayPreview(),col=SUBJ[f.subject]||SUBJ.其他;
+    let wp;
+    if(f.editId){
+      wp=S.weekPlans.find(w=>w.id===f.editId);
+      if(!wp)return modalErr('未找到该周计划，请刷新重试');
+      Object.assign(wp,{weekKey:f.weekKey,title:f.title.trim(),subject:f.subject,color:col,icon:f.icon,detailMode:f.detailMode,subtasksText:f.subtasksText,rangeStart:f.rangeStart,rangeEnd:f.rangeEnd,rangeUnit:f.rangeUnit,daysOfWeek:[...f.daysOfWeek],prefTime:f.prefTime,duration:f.duration,starsPerDay:f.starsPerDay,note:f.note.trim(),celebrated:false});
+      if(items.length>0){
+        wp.dailyGenerated=true;
+        S.dayTasks=S.dayTasks.filter(t=>!(t.weekPlanId===wp.id&&!(S.done[t.date]&&S.done[t.date][t.id])));
+        items.forEach((it,idx)=>S.dayTasks.push({id:uid(),weekPlanId:wp.id,monthPlanId:wp.monthPlanId,date:it.date,isHabit:false,habitDays:[],title:it.title,subject:wp.subject,color:col,icon:wp.icon,startTime:it.startTime,duration:wp.duration,stars:wp.starsPerDay,note:wp.note,subtasks:[],seq:idx}));
+      }else{
+        const hasAny=S.dayTasks.some(t=>t.weekPlanId===wp.id);
+        wp.dailyGenerated=hasAny;
+        S.dayTasks.forEach(t=>{
+          if(t.weekPlanId===wp.id&&!(S.done[t.date]&&S.done[t.date][t.id])){
+            Object.assign(t,{subject:wp.subject,color:col,icon:wp.icon,duration:wp.duration,stars:wp.starsPerDay,note:wp.note});
+            if(S.dayMeta[t.date]&&S.dayMeta[t.date][t.id])S.dayMeta[t.date][t.id].est=wp.duration;
+          }
+        });
+      }
+      afterChange(true);closeModal();render();
+      toast(items.length>0?`已保存并生成 ${items.length} 个日任务 ✅`:'周计划修改已保存 ✅');
+    }else{
+      wp={id:uid(),monthPlanId:f.monthPlanId||'',weekKey:f.weekKey,weekSeq:1,title:f.title.trim(),subject:f.subject,color:col,icon:f.icon,detailMode:f.detailMode,subtasksText:f.subtasksText,rangeStart:f.rangeStart,rangeEnd:f.rangeEnd,rangeUnit:f.rangeUnit,daysOfWeek:[...f.daysOfWeek],prefTime:f.prefTime,duration:f.duration,starsPerDay:f.starsPerDay,note:f.note.trim(),dailyGenerated:items.length>0,bonusStars:WEEK_BONUS,manualDone:false,celebrated:false,createdAt:Date.now()};
+      S.weekPlans.push(wp);
+      items.forEach((it,idx)=>S.dayTasks.push({id:uid(),weekPlanId:wp.id,monthPlanId:wp.monthPlanId,date:it.date,isHabit:false,habitDays:[],title:it.title,subject:wp.subject,color:col,icon:wp.icon,startTime:it.startTime,duration:wp.duration,stars:wp.starsPerDay,note:wp.note,subtasks:[],seq:idx}));
+      afterChange(true);closeModal();render();
+      toast(items.length>0?`已自动生成 ${items.length} 个日任务 ✅`:'周计划已保存（待细化，稍后可补充每日清单）');
+    }
+  },
+  delWeekPlan:()=>deleteWeekPlanById(WPF.editId),
+  deferOne:d=>requireParentThen(()=>{if(deferItemToToday(d.id,d.date)){save();render();toast('已顺延到今天 ✅')}}),
+  deferWeekPlan:d=>requireParentThen(()=>{const wp=S.weekPlans.find(w=>w.id===d.id);if(!wp)return;
+    let n=0;weekPlanStats(wp).items.forEach(it=>{if(it.status==='overdue'&&deferItemToToday(it.task.id,it.ds))n++});save();render();toast(`已顺延 ${n} 项到今天 ✅`)}),
+  deferAll:()=>requireParentThen(()=>{const ov=allOverdueItems();let n=0;ov.forEach(it=>{if(deferItemToToday(it.task.id,it.ds))n++});save();render();toast(`已将 ${n} 项逾期全部顺延到今天 ✅`)}),
+  // 日任务 / 习惯
+  newDayTask:d=>dayTaskForm(null,{isHabit:d.habit==='1'}),
+  addDayTaskAt:d=>dayTaskForm(null,{isHabit:false,date:d.date,startTime:d.time}),
+  editDayTask:d=>dayTaskForm(d.id),
+  dtType:d=>{DTF.isHabit=d.v==='1';drawDayTaskForm(true)},
+  dtDay:d=>{const w=+d.v;DTF.habitDays=DTF.habitDays.includes(w)?DTF.habitDays.filter(x=>x!==w):[...DTF.habitDays,w];drawDayTaskForm(true)},
+  dtSet:d=>{DTF[d.k]=+d.v;drawDayTaskForm(true)},
+  dtSubj:d=>{DTF.subject=d.v;DTF.icon=SUBJ_ICON[d.v]||'📝';drawDayTaskForm(true)},
+  saveDayTask:()=>{const f=DTF;if(!f)return;
+    const gv=id=>{const el=$(id);return el?el.value:null};
+    if(gv('#dtTitle')!==null)f.title=gv('#dtTitle');
+    if(gv('#dtDate')!==null)f.date=gv('#dtDate');
+    if(gv('#dtDur')!==null)f.duration=Math.max(1,parseInt(gv('#dtDur'))||20);
+    if(gv('#dtSubText')!==null)f.subText=gv('#dtSubText');
+    if(gv('#dtNote')!==null)f.note=gv('#dtNote');
+    if(!f.title.trim())return modalErr('请填写任务名称');
+    if(f.isHabit&&!f.habitDays.length)return modalErr('请至少选择一天');
+    const subs=String(f.subText||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(text=>({id:uid(),text}));
+    const col=SUBJ[f.subject]||SUBJ.其他;
+    if(f.id){
+      const t=S.dayTasks.find(x=>x.id===f.id);
+      if(!t)return modalErr('未找到该任务');
+      Object.assign(t,{isHabit:f.isHabit,date:f.isHabit?'':f.date,habitDays:f.isHabit?[...f.habitDays]:[],title:f.title.trim(),subject:f.subject,color:col,icon:f.icon,startTime:f.startTime,duration:f.duration,stars:f.stars,note:f.note.trim(),subtasks:subs});
+      const ds=t.date||cur;
+      if(S.dayMeta[ds]&&S.dayMeta[ds][t.id])S.dayMeta[ds][t.id].est=f.duration;
+    }else{
+      S.dayTasks.push({id:uid(),weekPlanId:'',monthPlanId:'',date:f.isHabit?'':f.date,isHabit:f.isHabit,habitDays:f.isHabit?[...f.habitDays]:[],from:todayStr(),title:f.title.trim(),subject:f.subject,color:col,icon:f.icon,startTime:f.startTime,duration:f.duration,stars:f.stars,note:f.note.trim(),subtasks:subs,seq:99});
+    }
+    afterChange(true);closeModal();render();toast('任务已保存 ✅')},
+  delDayTask:()=>{if(!confirm('确定删除吗？'))return;const t=S.dayTasks.find(x=>x.id===DTF.id);
+    if(t.isHabit){const y=ymd(addDays(new Date(),-1));if((t.from||todayStr())>y)S.dayTasks=S.dayTasks.filter(x=>x!==t);else t.until=y}
+    else S.dayTasks=S.dayTasks.filter(x=>x!==t);save();closeModal();render();toast('已删除')},
+  // 奖励 & 家长
+  addReward:()=>rewardForm(null),
+  editReward:d=>rewardForm(d.id),
+  rSet:d=>{RW.icon=d.v;drawRewardForm(true)},
+  saveReward:()=>{const r=RW;if(!r.title.trim())return toast('请填写奖励');if(!(r.cost>0))return toast('星星数要大于0');
+    r.title=r.title.trim();if(r.id){const i=S.rewards.findIndex(x=>x.id===r.id);S.rewards[i]=r}else{r.id=uid();S.rewards.push(r)}save();closeModal();render();toast('奖励已保存 ✅')},
+  delReward:()=>{if(!confirm('确定删除？'))return;S.rewards=S.rewards.filter(x=>x!==RW.id);save();closeModal();render()},
+  redeem:d=>{const r=S.rewards.find(x=>x.id===d.id);if(!r)return;
+    const go=()=>{if(stats().balance<r.cost)return toast('星星不够哦');
+      S.redeems.push({id:uid(),rid:r.id,title:r.title,icon:r.icon,cost:r.cost,date:todayStr(),ts:Date.now()});
+      celebQ.push({icon:r.icon,title:'兑换成功！',text:`「${r.title}」<br>用了 ${r.cost}⭐，快去找爸妈领取吧！🎁`});afterChange();render()};
+    if(parent){if(confirm(`用 ${r.cost}⭐ 兑换「${r.title}」？`))go()}else askPin(go,`兑换「${r.title}」需要爸妈确认`)},
+  approve:d=>{const r=S.done[d.date]&&S.done[d.date][d.id];if(r)r.ok=true;confetti(35);chime(false);afterChange();render();toast('已通过，星星已发放 ⭐')},
+  reject:d=>{if(!confirm('打回后孩子需重新完成，确定？'))return;delete S.done[d.date][d.id];if(!Object.keys(S.done[d.date]).length)delete S.done[d.date];save();render();toast('已打回')},
+  approveAll:()=>{for(const ds in S.done)for(const id in S.done[ds])S.done[ds][id].ok=true;confetti(100);chime(true);afterChange();render();toast('全部通过 ⭐')},
+  bonus:d=>addBonus(+d.n,d.note),
+  bonusCustom:()=>{const n=parseInt($('#bn').value);if(!n)return toast('请填写星星数');addBonus(n,$('#bnote').value.trim()||(n>0?'额外奖励':'扣除'))},
+  saveName:()=>{const v=$('#setName').value.trim();if(!v)return;S.name=v;save();render();toast('已保存')},
+  setAvatar:d=>{S.avatar=d.v;save();render()},
+  toggleSet:d=>{S[d.k]=!S[d.k];save();render()},
+  savePin:()=>{const v=$('#newPin').value;if(!/^\d{4}$/.test(v))return toast('请输入4位数字');S.pin=v;save();render();toast('密码已修改')},
+  exportData:()=>{const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download=`星星计划备份-${todayStr()}.json`;document.body.appendChild(a);a.click();a.remove();toast('备份已导出')},
+  importData:()=>{const inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';
+    inp.onchange=()=>{const f=inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const o=JSON.parse(rd.result);if(!o.dayTasks&&!o.tasks)throw 0;
+      if(!confirm('导入会覆盖当前数据，确定？'))return;S=normalize(o);afterChange(true);render();toast('导入成功 ✅')}catch(e){toast('文件格式不对')}};rd.readAsText(f)};inp.click()},
+  resetData:()=>{if(!confirm('确定清空并恢复初始示例？'))return;S=makeDefault();save();render();toast('已重置')},
+};
+function addBonus(n,note){S.bonus.push({id:uid(),date:todayStr(),stars:n,note,ts:Date.now()});if(n>0){confetti(70);chime(true)}toast(`${note}：${n>0?'+':''}${n}⭐`);afterChange();render()}
+
+document.addEventListener('click',e=>{lastAct=Date.now();
+  if(e.target.closest('input,textarea,select'))return;
+  const el=e.target.closest('[data-a]');
+  if(!el){if(e.target.id==='modal')closeModal();return}
+  e.stopPropagation();const fn=ACT[el.dataset.a];
+  if(fn){try{fn(el.dataset,el,e)}catch(err){console.error(err);toast('操作出错：'+(err&&err.message?err.message:err))}}
+});
+setInterval(()=>{if(S.timer){const txt=fmtClock((Date.now()-S.timer.startedAt)/1000);document.querySelectorAll('.timer-live').forEach(el=>el.textContent=txt)}},1000);
+setInterval(()=>{if(parent&&Date.now()-lastAct>5*60*1000){parent=false;if(view==='parent')view='day';render();toast('家长模式已自动退出')}
+  if(renderedDay!==todayStr()){cur=todayStr();wkCur=mondayOf(new Date());render()}},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&renderedDay!==todayStr()){cur=todayStr();wkCur=mondayOf(new Date());monCur=new Date(new Date().getFullYear(),new Date().getMonth(),1);render()}});
+
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+afterChange(true);render();
+</script>
+</body>
+</html>
